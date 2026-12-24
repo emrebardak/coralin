@@ -28,6 +28,6 @@ Add `#lite` to the address for the light version, `#pixel` for pixel art.
 
 - Skies, surface pictures and models: [Poly Haven](https://polyhaven.com) (CC0)
 - Surf and sea cave: AustralWaves CC0 Ambience Pack. Splashes, bubbles, gulls, steps and music: [OpenGameArt](https://opengameart.org) (CC0)
-- Font: Bricolage Grotesque, SIL Open Font License (`assets/font/OFL.txt`)
+- Font: Jersey 10, SIL Open Font License (`assets/font/OFL.txt`)
 - [Three.js](https://threejs.org), MIT (`lib/LICENSE.txt`)
-- The pixel look was inspired by [dotta-experiments](https://github.com/aimrdy/dotta-experiments); no code was copied
+- The pixel look follows [dotta-experiments](https://github.com/aimrdy/dotta-experiments) by aimrdy (MIT): the rule of tones and ramps, and several of its colour ramps
