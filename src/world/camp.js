@@ -1,6 +1,6 @@
 // Life on the beach: the campfire, the hammock and the cat on the counter.
-import * as THREE from './lib/three.module.min.js';
-import { U, KEEP, wet } from './view.js'; import { Shape } from './reef.js'; import { PALM, PALM2, BAR } from './shore.js'; import { model } from './wreck.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { U, KEEP, wet } from '../look/view.js'; import { Shape } from './reef.js'; import { PALM, PALM2, BAR } from './shore.js'; import { model } from './wreck.js';
 import { ground, coast, wave, rng, clamp, mix, smooth, hypot, abs, min, max, sin, cos, sqrt, PI, TAU } from './sea.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), onBar = (x, z) => ({ x: BAR.x + x * cos(BAR.a) + z * sin(BAR.a), z: BAR.z - x * sin(BAR.a) + z * cos(BAR.a) });
 

@@ -1,8 +1,8 @@
 // The beach: palm, bar, loungers, dive gear, gulls and the far islands.
-import * as THREE from './lib/three.module.min.js';
-import { RoundedBoxGeometry } from './lib/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries, mergeVertices } from './lib/addons/utils/BufferGeometryUtils.js';
-import { wet, tex, U } from './view.js'; import { Shape } from './reef.js'; import { model, toWet } from './wreck.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { RoundedBoxGeometry } from '../../lib/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries, mergeVertices } from '../../lib/addons/utils/BufferGeometryUtils.js';
+import { wet, tex, U } from '../look/view.js'; import { Shape } from './reef.js'; import { model, toWet } from './wreck.js';
 import { ground, shoreZ, out, coast, rng, noise3, noise, fbm, clamp, mix, smooth, hypot, abs, min, max, sin, cos, sqrt, PI, TAU } from './sea.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const DRINKS = [['Coco Sun', 0xffc25a], ['Reef Punch', 0xf0483a], ['Lime Wave', 0x9ad436], ['Cold Pearl', 0x4cc4e4]], PALM = { x: -7.5, z: 12.5 }, PALM2 = { x: -11.9, z: 13.2 }, BAR = { x: 11.5, z: 16.5, a: -0.42 }, BEDS = [{ x: -4.6, z: 10.6, a: 0.12 }, { x: -2.3, z: 10.9, a: -0.05 }], RACK = { x: 7.0, z: 18.6, a: -0.3 }, RADIO = { x: 0, z: 0 };

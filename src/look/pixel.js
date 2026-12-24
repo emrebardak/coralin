@@ -1,6 +1,6 @@
 // Pixel art look, after github.com/aimrdy/dotta-experiments (MIT): a surface does not get a mixed colour but one of seven hand-picked tones of a ramp.
 // Dark tones lean to violet and blue, light ones to yellow. Which ramp, and where on it, comes from the colour the surface has by nature.
-import * as THREE from './lib/three.module.min.js';
+import * as THREE from '../../lib/three.module.min.js';
 const R = s => s.split(' ').map(c => [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)));
 export const RAMPS = {
   stone: R('120f1b 211d2c 373242 53505f 777580 a09fa4 cfcfca'), white: R('1e2229 3b424d 636d7a 8f9aa5 bcc5ca e2e7e6 ffffff'), dark: R('08090d 111318 1c1f27 2b3039 414853 626b76 9da7af'), sand: R('3d2c3a 6a4c50 98735f c0986f dfbf8c f3dcae fdf3d6'),

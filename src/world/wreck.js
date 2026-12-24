@@ -1,7 +1,7 @@
 // The old ship on the deep sand: a scanned model, broken open in the shader and covered with life.
-import * as THREE from './lib/three.module.min.js';
-import { GLTFLoader } from './lib/addons/loaders/GLTFLoader.js';
-import { wet } from './view.js'; import { TRI } from './land.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { GLTFLoader } from '../../lib/addons/loaders/GLTFLoader.js';
+import { wet } from '../look/view.js'; import { TRI } from './land.js';
 import { WRECK, HULL } from './sea.js';
 const gltf = new GLTFLoader(); export const model = name => gltf.loadAsync(`./assets/models/${name.includes('/') ? name : `${name}/${name}.gltf`}`).then(g => g.scene);
 export const toWet = (root, o = {}) => { root.traverse(m => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.material = m.material.clone(); if (o.each) o.each(m); wet(m.material, o); }); return root; };

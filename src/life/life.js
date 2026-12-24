@@ -1,7 +1,7 @@
 // Small life on the beach and the water: crabs, cleaner shrimps, jumping fish, fish in the tide pools, sailing boats, buoys, spray, and stones that skip.
-import * as THREE from './lib/three.module.min.js';
-import { U, KEEP, wet } from './view.js'; import { Shape } from './reef.js'; import { FIRE } from './camp.js';
-import { ground, coast, wave, solid, deck, shoreZ, rng, POOLS, poolAt, HEADS, PIER, PILES, SURF, clamp, mix, smooth, hypot, abs, min, max, sin, cos, atan2, PI, TAU } from './sea.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { U, KEEP, wet } from '../look/view.js'; import { Shape } from '../world/reef.js'; import { FIRE } from '../world/camp.js';
+import { ground, coast, wave, solid, deck, shoreZ, rng, POOLS, poolAt, HEADS, PIER, PILES, SURF, clamp, mix, smooth, hypot, abs, min, max, sin, cos, atan2, PI, TAU } from '../world/sea.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.random;
 export function createLife(scene, shore, motes, hands, { lite }) {
   const { std, add, M, box, pole } = shore, r = rng(808), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = V3(), k3 = V3(), Y = V3(0, 1, 0); let sound = () => {}, me = null;

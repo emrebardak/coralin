@@ -1,7 +1,7 @@
 // The swimmer's own hands: a real hand model with finger joints, so it can swim, hold a glass, throw a stone, offer a palm and play guitar.
-import * as THREE from './lib/three.module.min.js';
-import { wet } from './view.js'; import { Shape } from './reef.js'; import { model } from './wreck.js';
-import { clamp, mix, smooth, hypot, min, max, sin, cos, PI } from './sea.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { wet } from '../look/view.js'; import { Shape } from '../world/reef.js'; import { model } from '../world/wreck.js';
+import { clamp, mix, smooth, hypot, min, max, sin, cos, PI } from '../world/sea.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), FINGERS = ['index', 'middle', 'ring', 'pinky'], JOINTS = ['phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal'];
 // how far each joint is bent, in radians: thumb [across the palm, base, middle, end], then the four fingers [base, middle, end], and how far they stand apart
 export const POSES = {

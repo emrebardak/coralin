@@ -1,5 +1,5 @@
-// node sea.test.mjs : checks the rules without any graphics
-import assert from 'node:assert/strict'; import * as S from './sea.js';
+// npm test : checks the rules without any graphics
+import assert from 'node:assert/strict'; import * as S from '../src/world/sea.js';
 const go = (me, want, sec, t0 = 0, each) => { for (let i = 0; i < sec * 60; i++) { S.step(me, { f: 0, s: 0, up: 0, ...want }, 1 / 60, t0 + i / 60); assert(Number.isFinite(me.x + me.y + me.z), 'position stays a number'); each?.(me, i / 60); } return me; };
 const T = {
   'the beach is dry and the sea is wet'() { for (let x = -21; x <= 21; x += 7) { assert(S.ground(x, S.shoreZ(x) + 8) > 0.5); assert(S.ground(x, S.shoreZ(x) - 8) < -0.5); } },

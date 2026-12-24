@@ -1,7 +1,7 @@
 // The picture: sky, sun, sea surface, light under water and the final image. Every material goes through wet(), so air and water always agree.
-import * as THREE from './lib/three.module.min.js';
+import * as THREE from '../../lib/three.module.min.js';
 import { ID, PIXEL_HEAD, PIXEL_OUT, PIXEL_END, tables } from './pixel.js';
-import { GLSL, PIER, LAMPS, wave, ground, clamp, mix, smooth, min, max, PI } from './sea.js';
+import { GLSL, PIER, LAMPS, wave, ground, clamp, mix, smooth, min, max, PI } from '../world/sea.js';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), C = (r, g, b) => new THREE.Vector3(r, g, b);
 export const HOURS = {
   noon: { az: 0.95, el: 0.83, sunU: 0.5952, sun: C(1, 0.93, 0.82), power: 3.6, sky: 1.18, amb: 0.62, shallow: C(0.014, 0.33, 0.47), rays: 1, exposure: 0.95 },
@@ -83,7 +83,7 @@ export function wet(m, o = {}) {
 
 const FULL = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const loader = new THREE.TextureLoader();
-export const tex = (name, srgb = false, wrap = true) => new Promise((ok, no) => loader.load(`./assets/${name}`, t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; ok(t); }, undefined, () => no(Error('Could not load ' + name))));
+export const tex = (name, srgb = false, wrap = true) => new Promise((ok, no) => loader.load(`./assets/textures/${name}`, t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; ok(t); }, undefined, () => no(Error('Could not load ' + name))));
 
 export async function createView(canvas, { lite = false, pixel = 2 } = {}) { // pixel: how wide one art pixel is on the screen
   Object.assign(U, tables(), { uSunI: { value: C(1, 1, 1) } }); HEAD = PIXEL_HEAD + HEAD.replace('uniform vec3 uSunDir,', 'uniform vec3 uSunI, uSunDir,');

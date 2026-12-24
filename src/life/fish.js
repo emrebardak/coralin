@@ -1,8 +1,8 @@
 // Where the animals live and how they move. Every animal follows a point of its own, keeps away from stone and makes room for the diver.
-import * as THREE from './lib/three.module.min.js';
-import { wet, U } from './view.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { wet, U } from '../look/view.js';
 import { SMALL, BIG, paintFish, fishBody } from './fishes.js';
-import { rng, ground, solid, out, shoreZ, rim, wave, HEADS, CAVE, WRECK, KELP, noise, clamp, mix, smooth, hypot, abs, min, max, sin, cos, sqrt, PI, TAU } from './sea.js';
+import { rng, ground, solid, out, shoreZ, rim, wave, HEADS, CAVE, WRECK, KELP, noise, clamp, mix, smooth, hypot, abs, min, max, sin, cos, sqrt, PI, TAU } from '../world/sea.js';
 const at = (x, d, y) => [x, y, shoreZ(x) - d];
 // a closed round trip above the ground, table of points
 function trip(cx, cd, rx, rd, h, wob = 0, n = 220) { const p = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, k = 1 + wob * sin(a * 3 + cx), x = cx + cos(a) * rx * k, d = cd + sin(a) * rd * k, z = shoreZ(x) - d; let y = typeof h === 'function' ? h(a, x, d) : ground(x, z) + h + 0.7 * sin(a * 2 + cd); for (let t = 0; t < 40 && solid(x, y, z) < 1.4; t++) y += 0.5; p.push([x, min(y, -1.3), z]); } for (let k = 0; k < 6; k++) for (let i = 0; i < n; i++) { const a = p[(i + n - 1) % n], b = p[(i + 1) % n]; p[i] = [p[i][0], max(p[i][1], (a[1] + b[1]) / 2), p[i][2]]; } let L = 0; const s = [0]; for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n]; L += hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); s.push(L); } p.L = L; p.s = s; return p; }

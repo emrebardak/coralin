@@ -1,6 +1,6 @@
 // Sand, reef floor, the wall with its cave, and the coral heads.
-import * as THREE from './lib/three.module.min.js';
-import { wet, tex, U } from './view.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { wet, tex, U } from '../look/view.js';
 import { poolAt, top, deep, rock, shoreZ, ROCKS, HEADS, reefy, noise3, noise, fbm, smooth, clamp, hypot, abs, min, max, sin, cos, sqrt } from './sea.js';
 
 // turns "below zero is solid" into triangles. at(i,j,k) gives the place of a grid corner.

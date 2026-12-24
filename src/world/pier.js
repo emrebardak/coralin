@@ -1,6 +1,6 @@
 // The wooden pier: planks, posts, rope, lanterns, a ladder at the end and a board to jump from. Where the feet may stand is decided in sea.js.
-import * as THREE from './lib/three.module.min.js';
-import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { mergeGeometries } from '../../lib/addons/utils/BufferGeometryUtils.js';
 import { Shape } from './reef.js'; import { PIER, PILES, LAMPS, deck, ground, rng, abs, min, max, sin, cos, PI, TAU } from './sea.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export function createPier(scene, shore) {

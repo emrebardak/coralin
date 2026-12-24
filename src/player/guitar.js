@@ -1,6 +1,6 @@
 // The guitar by the fire: real recorded notes, played with the keyboard or by tapping. 1 to 7 chords, A to L single notes, Space the last chord again.
-import * as THREE from './lib/three.module.min.js';
-import { wet } from './view.js'; import { model } from './wreck.js'; import { FIRE } from './camp.js'; import { pluck } from './sound.js'; import { ground } from './sea.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { wet } from '../look/view.js'; import { model } from '../world/wreck.js'; import { FIRE } from '../world/camp.js'; import { pluck } from '../sound.js'; import { ground } from '../world/sea.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const CHORDS = [['C', [48, 52, 55, 60, 64], 0.86], ['Dm', [50, 57, 62, 65], 0.84], ['Em', [40, 47, 52, 55, 59, 64], 0.92], ['F', [41, 48, 53, 57, 60, 65], 0.78], ['G', [43, 47, 50, 55, 59, 67], 0.9], ['Am', [45, 52, 57, 60, 64], 0.88], ['E', [40, 47, 52, 56, 59, 64], 0.94]]; // name, notes from the low string to the high one, where the hand sits on the neck
 export const NOTES = [['C', 60], ['D', 62], ['E', 64], ['F', 65], ['G', 67], ['A', 69], ['B', 71], ['C', 72], ['D', 74]], LETTERS = 'ASDFGHJKL';

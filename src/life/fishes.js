@@ -1,7 +1,7 @@
 // What each animal looks like: painted sides on a body with real thickness, and a few bigger animals built from sheets.
-import * as THREE from './lib/three.module.min.js';
-import { Shape } from './reef.js';
-import { rng, noise3, clamp, mix, smooth, sin, cos, abs, min, max, sqrt, hypot, PI, TAU } from './sea.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { Shape } from '../world/reef.js';
+import { rng, noise3, clamp, mix, smooth, sin, cos, abs, min, max, sqrt, hypot, PI, TAU } from '../world/sea.js';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), S = 512, PX = 2; // drawn in units of 512, stored twice as sharp
 // a smooth line through points [[x, y], ...]
 const line = pts => x => { let i = 0; while (i < pts.length - 2 && x > pts[i + 1][0]) i++; const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], t = clamp((x - x0) / (x1 - x0)), m = k => { const a = pts[max(0, k - 1)], b = pts[min(pts.length - 1, k + 1)]; return (b[1] - a[1]) / (b[0] - a[0]) * (x1 - x0); }, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * m(i) + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * m(i + 1); };

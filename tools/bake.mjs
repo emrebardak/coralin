@@ -1,7 +1,7 @@
 // Makes the tiling pictures the shaders need: light on the sea floor, small ripples, foam, soft noise, brain coral and sea fan.
 //   node tools/bake.mjs [caustic|ripple|foam|noise|brain|fan]   (needs ffmpeg)
 import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-const OUT = fileURLToPath(new URL('../assets/', import.meta.url)), N = 512, TAU = Math.PI * 2, { floor, sin, cos, sqrt, max, min, hypot } = Math;
+const OUT = fileURLToPath(new URL('../assets/textures/', import.meta.url)), N = 512, TAU = Math.PI * 2, { floor, sin, cos, sqrt, max, min, hypot } = Math;
 let seed = 7; const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const wrap = v => ((v % N) + N) % N, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 const save = (name, data, fmt, q = 88) => { const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', fmt, '-s', `${N}x${N}`, '-i', '-', '-c:v', 'libwebp', '-quality', String(q), OUT + name + '.webp'], { input: data, maxBuffer: 1e8 }); if (r.status) throw Error(r.stderr); console.log(name); };

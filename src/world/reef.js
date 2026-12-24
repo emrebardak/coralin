@@ -1,6 +1,6 @@
 // Everything that grows: corals, sponges, sea fans, anemones, starfish, sea grass and the kelp forest.
-import * as THREE from './lib/three.module.min.js';
-import { wet, tex, U } from './view.js';
+import * as THREE from '../../lib/three.module.min.js';
+import { wet, tex, U } from '../look/view.js';
 import { TRI } from './land.js';
 import { rng, out, shoreZ, ground, deep, rim, reefy, noise3, noise, HEADS, WRECK, KELP, ROCKS, POOLS, CAVE, cave, HULL, toShip, smooth, clamp, mix, hypot, abs, min, max, sin, cos, sqrt, PI, TAU } from './sea.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V3(0, 1, 0);
