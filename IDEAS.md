@@ -6,12 +6,11 @@ Best first. None of these is built yet.
 2. **Small finds.** Shells, old coins and bottles with notes. They go on a shelf in the bar.
 3. **Paddle the boat.** Row around the island and jump in anywhere. A second tiny island to reach.
 4. **Plant your own reef.** Take a coral piece, place it on bare rock, see it grow over real days.
-5. **Drifting clouds** with shadows on the sand and the water.
-6. **Dolphin voices.** They only splash now: no free recording was found.
+5. **Dolphin voices.** They only splash now: no free recording was found.
 
 ## Built
 
-Animals that notice you, octopus, dolphins, night, rain and rainbow, drinks menu, radio stations, the cat, the hammock.
+Animals that notice you, octopus, dolphins, night, rain and rainbow, drinks menu, radio stations, the cat, the hammock, a day that moves by itself with drifting clouds, the pier, tide pools, crabs, cleaner shrimps, skipping stones, the guitar.
 
 ## Speed ideas, only if needed
 
