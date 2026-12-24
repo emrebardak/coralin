@@ -1,6 +1,6 @@
 // The game on this computer: `node dev.mjs`. With `node dev.mjs lan`, phones on the same Wi-Fi can open it too.
 import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { networkInterfaces } from 'node:os'; import { join, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
-const lan = process.argv[2] === 'lan', port = +process.env.PORT || 8124, root = fileURLToPath(new URL('.', import.meta.url)), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.gltf': 'model/gltf+json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg' };
+const lan = process.argv[2] === 'lan', port = +process.env.PORT || 8124, root = fileURLToPath(new URL('.', import.meta.url)), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.gltf': 'model/gltf+json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 createServer(async (q, r) => {
   try {
     const path = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (path.includes('..') || !/^\/($|[\w-]+\.(js|html)$|(assets|lib)\/[\w/.-]+$)/.test(path)) return r.writeHead(404).end(); // only the game itself
