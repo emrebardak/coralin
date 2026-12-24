@@ -1,46 +1,132 @@
+<div align="center">
+
 # Coralin
 
-A calm beach and a colourful reef to dive in. First person, in the browser, on a computer or a phone. English and Turkish.
+**A small, calm sea in your browser.**
 
-## Run it
+Lie on the sand, jump off the pier, dive down to a reef full of colour, and watch the stars come out by the fire.<br>
+Nothing to win, nothing to lose.
 
-    node dev.mjs          # http://localhost:8124
-    node dev.mjs lan      # also for phones on the same Wi-Fi
-    npm test              # rules of the sea, shapes, languages
+![The beach from noon to night](docs/pictures/day-to-night.webp)
 
-No build step and nothing to install. Needs Node 22 or newer for the local server.
+</div>
 
-## Files
+|  |  |  |
+|---|---|---|
+| ![Coral garden](docs/pictures/reef.webp) | ![Sea turtle](docs/pictures/turtle.webp) | ![Manta ray](docs/pictures/manta.webp) |
+| ![Beach bar](docs/pictures/bar.webp) | ![Campfire and guitar](docs/pictures/fire.webp) | ![Comet over the sea](docs/pictures/night.webp) |
 
-| File | What it does |
-|---|---|
-| `sea.js` | The map, waves and swimming. No graphics, tested in Node |
-| `view.js` | Light, water, sky and the final picture in pixel art |
-| `land.js`, `reef.js`, `wreck.js`, `shore.js` | Rock and sand, corals and kelp, the ship, the beach |
-| `camp.js` | Campfire, hammock and the cat |
-| `fishes.js`, `fish.js` | How each animal looks, how schools move, how some of them take notice of you |
-| `hands.js` | The swimmer's hands and what they hold |
-| `pier.js` | The wooden pier with lanterns, ladder and jump board |
-| `life.js` | Crabs, cleaner shrimps, jumping fish, pool fish, sailing boats, buoys, skipping stones |
-| `guitar.js` | The guitar by the fire: 1 to 7 chords, A to L notes, Space repeats the chord |
-| `motes.js` | Dust, bubbles, splashes, rain |
-| `mouse.js` | Drops the false mouse jumps some browsers report |
-| `main.js`, `touch.js`, `book.js`, `guide.js`, `lang.js`, `sound.js` | Controls, phone controls, fish book, short lesson, texts, sound |
-| `tools/bake.mjs` | Makes the small tiling pictures (needs ffmpeg) |
+## What is there
 
-Hold the right mouse button or Z to zoom. U hides everything on the screen except the game itself. Style in the menu: pixel art or fine pixels (sharper far away, needs a stronger graphics chip).
+- **Under water:** a coral garden, a reef wall, a kelp forest, a sunken ship and a cave with light from above. 23 animals to meet, and a fish book that fills as you meet them. Some of them take notice of you.
+- **On the beach:** a bar with drinks and a radio, sun beds, a hammock, a sleeping cat, tide pools, crabs, and a pier with a ladder and a jump board.
+- **The day moves by itself:** noon, sunset, night with twinkling stars, a comet and shooting stars, then sunrise. Rain when you want it, sometimes with a rainbow.
+- **A guitar by the fire** that you can really play.
+- First person, on a computer or a phone, in English and Turkish.
 
-Add `#lite` to the address for the light version.
+## Play
+
+Needs [Node](https://nodejs.org) 22 or newer. There is nothing to install and nothing to build.
+
+```
+npm run dev          # then open http://localhost:8124
+npm run dev lan      # also for phones on the same Wi-Fi
+```
+
+| Key | What it does | Key | What it does |
+|---|---|---|---|
+| `W` `A` `S` `D` | Walk and swim | `B` | Fish book |
+| `Shift` | Faster | `T` | Later in the day |
+| `Space` / `C` | Swim up / down | `R` | Rain |
+| `E` | Use | `F` | Torch |
+| `X` | Sit, then lie down | `U` | Hide everything on the screen |
+| `Z` or right mouse button | Zoom | `M` / `N` | Sound / music |
+
+Guitar: `1` to `7` chords, `A` to `L` notes, `Space` repeats the chord.
+
+Take a tank beside the bar before you go deep. The menu has two styles: pixel art, and fine pixels (sharper far away, needs a stronger graphics chip). Add `#lite` to the address for a light version.
+
+## How it is made
+
+Plain JavaScript and [Three.js](https://threejs.org), no build step. Light never mixes colours here: each surface has a ramp of seven hand-picked tones, and light only chooses which one. Outlines and dots come last, on whole pixels.
+
+```
+index.html          the page: menu, fish book, everything on the screen
+src/
+  main.js           controls, the day, what happens when
+  sound.js          sea, animals, radio, music
+  world/            sea.js (map, waves, swimming), land, reef, wreck, shore, pier, camp
+  life/             fish.js, fishes.js, life.js (crabs, shrimps, boats, skipping stones)
+  look/             view.js (light, water, sky), pixel.js (colours, outlines), motes.js (bubbles, rain)
+  player/           hands, guitar, mouse, touch
+  ui/               fish book, short lesson, languages
+assets/             textures, models, fish pictures, sounds, font
+lib/                Three.js
+tests/              npm test
+tools/              local server, and the scripts that made some of the pictures
+docs/               pictures and ideas for later
+```
 
 ## Credits
 
-- Skies, surface pictures and models: [Poly Haven](https://polyhaven.com) (CC0)
-- Surf and sea cave: AustralWaves CC0 Ambience Pack. Splashes, bubbles, gulls, steps and music: [OpenGameArt](https://opengameart.org) (CC0)
-- Also from OpenGameArt, all CC0: [rain](https://opengameart.org/content/rain-loopable), [fire](https://opengameart.org/content/fireplace-sound-loop), [crickets](https://opengameart.org/content/crickets-ambient-noise-loopable) by Ted Kerr, [purring cat](https://opengameart.org/content/cat-purr-meow); radio: [ukulele](https://opengameart.org/content/happy-ukelele-island-surfing-theme) by Tarush Singhal, [reggae](https://opengameart.org/content/reggae), [lo-fi](https://opengameart.org/content/chill-lofi-inspired)
-- Cat on the counter: [Sleeping Cat On The Bed 1 - 3D scan](https://sketchfab.com/3d-models/sleeping-cat-on-the-bed-1-3d-scan-ae07a741be6944e8ba5e2657069d3aaf) by [Alben Tan](https://sketchfab.com/albentan2012), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shown in the game's own colours
-- Guitar: [Acoustic Guitar](https://sketchfab.com/3d-models/acoustic-guitar-0f4e0e54644e4fa1b96eaf033e17db6f) by [mig26](https://sketchfab.com/mig26), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Picture made smaller, shown in the game's own colours. Its sound: ten notes of the [FreePats Spanish classical guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) by roberto@zenvoid.org (CC0)
-- Hands: generic hand of the [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles), MIT (`assets/models/hand/LICENSE.txt`), with an arm, nails and a watch added
-- Music of the day (*Sun-Warmed Calm*) and of the night (*Low Tide Lullaby*): made by the owner of this game
-- Font: Jersey 10, SIL Open Font License (`assets/font/OFL.txt`)
-- [Three.js](https://threejs.org), MIT (`lib/LICENSE.txt`)
-- The pixel look follows [dotta-experiments](https://github.com/aimrdy/dotta-experiments) by aimrdy (MIT, `lib/dotta-LICENSE.txt`): the rule of tones and ramps, and several of its colour ramps
+Game by Emre Bardak, made with [Claude Code](https://claude.com/claude-code).
+
+**Music**
+
+| What | By |
+|---|---|
+| *Sun-Warmed Calm* (day), *Low Tide Lullaby* (night) | Emre Bardak |
+| Deep water: [Deep Sea](https://opengameart.org/content/deep-sea) | Umplix, CC0 |
+| Radio: [Feel Good Island Loop](https://opengameart.org/content/feel-good-island-loop) | Brandon Morris, loop by AntumDeluge, CC0 |
+| Radio: [Happy Ukelele Island Surfing Theme](https://opengameart.org/content/happy-ukelele-island-surfing-theme) | Tarush Singhal, CC0 |
+| Radio: [Reggae](https://opengameart.org/content/reggae) | Pro Sensory, CC0 |
+| Radio: [Chill lofi inspired](https://opengameart.org/content/chill-lofi-inspired) | omfgdude, CC0 |
+
+**Sounds** (real recordings, all CC0)
+
+| What | By |
+|---|---|
+| Surf and under water: [AustralWaves ambience pack](https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min) | yorgen |
+| Splashes and steps in the sand: [Water Splash and sand footsteps](https://opengameart.org/content/water-splash-and-sand-footsteps) | Peludo |
+| Swimming: [Skippy Fish Water Sound Collection](https://opengameart.org/content/skippy-fish-water-sound-collection), [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | jcpmcdonald, rubberduck |
+| Bubbles: [Bubble Sound Effects](https://opengameart.org/content/bubble-sound-effects) | BMacZero |
+| Breath: [Breathing Tired](https://opengameart.org/content/breathing-tired) | mikeask |
+| Gulls: [Solo Seagull Sound Effects](https://opengameart.org/content/solo-seagull-sound-effects) | Rango Mango |
+| Rain: [Rain (loopable)](https://opengameart.org/content/rain-loopable) | Ylmir |
+| Fire: [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop) | PagDev |
+| Night: [Crickets Ambient Noise](https://opengameart.org/content/crickets-ambient-noise-loopable) | Ted Kerr, shared by Wolfgang_ |
+| Cat: [Cat Purr & Meow](https://opengameart.org/content/cat-purr-meow) | Kerzoven |
+| Guitar: [FreePats Spanish classical guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) | roberto@zenvoid.org |
+
+**Models**
+
+| What | By | Licence |
+|---|---|---|
+| [Sleeping Cat On The Bed 1 - 3D scan](https://sketchfab.com/3d-models/sleeping-cat-on-the-bed-1-3d-scan-ae07a741be6944e8ba5e2657069d3aaf) | [Alben Tan](https://sketchfab.com/albentan2012) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shown in the game's own colours |
+| [Acoustic Guitar](https://sketchfab.com/3d-models/acoustic-guitar-0f4e0e54644e4fa1b96eaf033e17db6f) | [mig26](https://sketchfab.com/mig26) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), texture made smaller, shown in the game's own colours |
+| Hand from [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles) | its authors | [MIT](assets/models/hand/LICENSE.txt), with an arm, nails and a watch added |
+| [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium) | James Ray Cock, Rico Cilliers, Nicolò Zubbini | CC0 |
+| [Bar Chair Round 01](https://polyhaven.com/a/bar_chair_round_01) | Dairon Sanchez | CC0 |
+| [Lambis Shell](https://polyhaven.com/a/lambis_shell) | Kuutti Siitonen | CC0 |
+| [Lifebuoy](https://polyhaven.com/a/lifebuoy) | Hank Kaamura | CC0 |
+| [Wine Barrel 01](https://polyhaven.com/a/wine_barrel_01) | James Ray Cock | CC0 |
+
+**Skies and surfaces** ([Poly Haven](https://polyhaven.com), all CC0)
+
+| What | By |
+|---|---|
+| [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), [Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset_puresky) | Greg Zaal, Jarod Guest |
+| [Coast Sand 01](https://polyhaven.com/a/coast_sand_01), [Coral Ground 02](https://polyhaven.com/a/coral_ground_02) | Rob Tuytel |
+| [Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01) | Rob Tuytel |
+| [Coral Fort Wall 03](https://polyhaven.com/a/coral_fort_wall_03), [Palm Tree Bark](https://polyhaven.com/a/palm_tree_bark) | Dimitrios Savva, Rico Cilliers |
+| [Thatch Roof Angled](https://polyhaven.com/a/thatch_roof_angled) | Dimitrios Savva, Rob Tuytel |
+| [Weathered Planks](https://polyhaven.com/a/weathered_planks) | Dimitrios Savva, Dario Barresi |
+| [Bamboo Wall](https://polyhaven.com/a/bamboo_wall) | Amal Kumar |
+
+Corals, plants, fish and the other animals are drawn by the game's own code.
+
+**Look, letters and library**
+
+- The pixel look follows [dotta-experiments](https://github.com/aimrdy/dotta-experiments) by aimrdy ([MIT](lib/dotta-LICENSE.txt)): the rule of tones and ramps, and several of its colour ramps.
+- Font: [Jersey 10](https://github.com/scfried/soft-type-jersey) by Sarah Cadigan-Fried, [SIL Open Font License](assets/font/OFL.txt)
+- [Three.js](https://threejs.org), [MIT](lib/LICENSE.txt)
