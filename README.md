@@ -15,7 +15,7 @@ No build step and nothing to install. Needs Node 22 or newer for the local serve
 | File | What it does |
 |---|---|
 | `sea.js` | The map, waves and swimming. No graphics, tested in Node |
-| `view.js` | Light, water, sky and the final picture (smooth or pixel art) |
+| `view.js` | Light, water, sky and the final picture in pixel art |
 | `land.js`, `reef.js`, `wreck.js`, `shore.js` | Rock and sand, corals and kelp, the ship, the beach |
 | `camp.js` | Campfire, hammock and the cat |
 | `fishes.js`, `fish.js` | How each animal looks, how schools move, how some of them take notice of you |
@@ -28,9 +28,9 @@ No build step and nothing to install. Needs Node 22 or newer for the local serve
 | `main.js`, `touch.js`, `book.js`, `guide.js`, `lang.js`, `sound.js` | Controls, phone controls, fish book, short lesson, texts, sound |
 | `tools/bake.mjs` | Makes the small tiling pictures (needs ffmpeg) |
 
-Hold the right mouse button or Z to zoom. U hides everything on the screen except the game itself. Style in the menu: pixel art, fine pixels (sharper far away, needs a stronger graphics chip) or realistic.
+Hold the right mouse button or Z to zoom. U hides everything on the screen except the game itself. Style in the menu: pixel art or fine pixels (sharper far away, needs a stronger graphics chip).
 
-Add `#lite` to the address for the light version, `#real` for the realistic look (pixel art is the normal one).
+Add `#lite` to the address for the light version.
 
 ## Credits
 
@@ -40,6 +40,7 @@ Add `#lite` to the address for the light version, `#real` for the realistic look
 - Cat on the counter: [Sleeping Cat On The Bed 1 - 3D scan](https://sketchfab.com/3d-models/sleeping-cat-on-the-bed-1-3d-scan-ae07a741be6944e8ba5e2657069d3aaf) by [Alben Tan](https://sketchfab.com/albentan2012), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shown in the game's own colours
 - Guitar: [Acoustic Guitar](https://sketchfab.com/3d-models/acoustic-guitar-0f4e0e54644e4fa1b96eaf033e17db6f) by [mig26](https://sketchfab.com/mig26), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Picture made smaller, shown in the game's own colours. Its sound: ten notes of the [FreePats Spanish classical guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) by roberto@zenvoid.org (CC0)
 - Hands: generic hand of the [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles), MIT (`assets/models/hand/LICENSE.txt`), with an arm, nails and a watch added
+- Music of the day (*Sun-Warmed Calm*) and of the night (*Low Tide Lullaby*): made by the owner of this game
 - Font: Jersey 10, SIL Open Font License (`assets/font/OFL.txt`)
 - [Three.js](https://threejs.org), MIT (`lib/LICENSE.txt`)
 - The pixel look follows [dotta-experiments](https://github.com/aimrdy/dotta-experiments) by aimrdy (MIT, `lib/dotta-LICENSE.txt`): the rule of tones and ramps, and several of its colour ramps

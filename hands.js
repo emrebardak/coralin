@@ -1,6 +1,6 @@
 // The swimmer's own hands: a real hand model with finger joints, so it can swim, hold a glass, throw a stone, offer a palm and play guitar.
 import * as THREE from './lib/three.module.min.js';
-import { wet, PIX } from './view.js'; import { Shape } from './reef.js'; import { model } from './wreck.js';
+import { wet } from './view.js'; import { Shape } from './reef.js'; import { model } from './wreck.js';
 import { clamp, mix, smooth, hypot, min, max, sin, cos, PI } from './sea.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), FINGERS = ['index', 'middle', 'ring', 'pinky'], JOINTS = ['phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal'];
 // how far each joint is bent, in radians: thumb [across the palm, base, middle, end], then the four fingers [base, middle, end], and how far they stand apart
@@ -26,7 +26,7 @@ export async function rig(material) { // one right hand, wrist at the origin, fi
 
 export async function createHands(camera, shore) {
   const near = { value: 0.3 }, after = 'gl_Position.z = mix(-gl_Position.w, gl_Position.z, uNear);', o = { uniforms: { uNear: near }, vhead: 'uniform float uNear;', after }; // drawn a little nearer than it is, so hands never sink into rock; not while they hold something
-  const skin = (key, tips) => wet(new THREE.MeshStandardMaterial({ color: 0xd39a76, roughness: 0.52, envMapIntensity: 0.8 }), { ...o, key, vars: 'varying vec3 vL;', vert: 'vL = position;', color: `diffuseColor.rgb *= ${PIX ? '1.0' : '0.88 + 0.24 * texture2D(uNoise, vL.xy * 9.0).r'}; ${tips ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 0.84, 0.8), smoothstep(-0.06, -0.125, vL.y) * 0.6);' : ''}`, glow: 'diffuseColor.rgb * uSun * vec3(0.12, 0.05, 0.035)' });
+  const skin = (key, tips) => wet(new THREE.MeshStandardMaterial({ color: 0xd39a76, roughness: 0.52, envMapIntensity: 0.8 }), { ...o, key, vars: 'varying vec3 vL;', vert: 'vL = position;', color: `diffuseColor.rgb *= 1.0; ${tips ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 0.84, 0.8), smoothstep(-0.06, -0.125, vL.y) * 0.6);' : ''}`, glow: 'diffuseColor.rgb * uSun * vec3(0.12, 0.05, 0.035)' });
   const m = (c, r = 0.6) => wet(new THREE.MeshStandardMaterial({ color: c, roughness: r }), { ...o, key: 'worn' }), M = { hand: skin('hand', true), arm: skin('arm', false), nail: m(0xf6cdb4, 0.35), suit: m(0x14202a, 0.75), band: m(0x1f8fc8, 0.5), strap: m(0x20262c, 0.8), steel: m(0xc4ccd0, 0.3), face: m(0x35b8b0, 0.3), coral: m(0xe8583c, 0.9), cream: m(0xf0dfb8, 0.9), stone: m(0x8d8690, 0.9) };
   const hands = new THREE.Group(); camera.add(hands); const put = (g, mat, p, x, y, z) => { const e = new THREE.Mesh(g, mat); e.position.set(x, y, z); p.add(e); return e; };
   const tube = (z0, z1, a, b) => { const s = new Shape(); s.sheet(22, 8, (u, v) => { const t = u * PI * 2, k = v ** 0.8, w = 1 + 0.05 * sin(v * PI); return { p: V3(0.003 + cos(t) * mix(a[0], b[0], k) * w, mix(0.007, -0.004, v) + sin(t) * mix(a[1], b[1], k) * w, mix(z0, z1, v)) }; }); return s.done(); }, ring = (z, r, th, mat, p) => { const e = put(new THREE.TorusGeometry(1, th / 0.027, 6, 26), mat, p, 0.003, 0.0065, z); e.scale.set(0.0305 * r, 0.0222 * r, 0.027); return e; };
