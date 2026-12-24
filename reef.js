@@ -2,7 +2,7 @@
 import * as THREE from './lib/three.module.min.js';
 import { wet, tex, U, PIX } from './view.js';
 import { TRI } from './land.js';
-import { rng, out, shoreZ, ground, deep, rim, reefy, noise3, noise, HEADS, WRECK, KELP, ROCKS, CAVE, cave, HULL, toShip, smooth, clamp, mix, hypot, abs, min, max, sin, cos, sqrt, PI, TAU } from './sea.js';
+import { rng, out, shoreZ, ground, deep, rim, reefy, noise3, noise, HEADS, WRECK, KELP, ROCKS, POOLS, CAVE, cave, HULL, toShip, smooth, clamp, mix, hypot, abs, min, max, sin, cos, sqrt, PI, TAU } from './sea.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V3(0, 1, 0);
 
 // ---- shapes. Each corner also carries (shade, tip, sway) -------------------------------------
@@ -92,6 +92,7 @@ export async function createReef(scene, land, wreck, { lite }) {
   // a thick coat of smaller growth between the big ones on the wall; planted last, so everything else keeps its place
   const COAT = { soft: 3, bush: 3, lettuce: 2.5, tubes: 2, staghorn: 1.5, whip: 1, fan: 1.5, brain: 0.6 };
   for (const o of spots(land.wallG, 40000 * dens | 0, r, (p, n) => n.y > -0.7 && n.y < 0.75 && p.y < -3 && p.y > -28.5)) { if (inCave(o.p) || noise(o.p.x * 0.16 + 9, o.p.y * 0.2 + o.p.z * 0.1) < -0.3 - r() * 0.3) continue; const k = pick(COAT), s = k === 'fan' ? 0.5 + r() * 0.6 : sizeOf(k) * (0.55 + r() * 0.4); o.p.addScaledVector(o.n, -0.05); k === 'fan' ? face(k, o.p, o.n, s) : plant(k, o.p, o.n, s, { lean: 0.85 }); }
+  { const w = rng(61); for (const [x, z, R] of POOLS) for (let i = 0; i < 15; i++) { const a = w() * TAU, l = Math.sqrt(w()) * R * 0.62, X = x + cos(a) * l, Z = z + sin(a) * l, k = i < 5 ? 'star' : i < 11 ? 'urchin' : 'anemone'; plant(k, V3(X, ground(X, Z), Z), normal(X, Z), k === 'star' ? 0.3 + w() * 0.2 : k === 'urchin' ? 0.55 + w() * 0.35 : 0.24 + w() * 0.14, { lean: 1 }); } } // the tide pools
   const all = Object.values(crowds).map(c => c.close()), fr = new THREE.Frustum(), pv = new THREE.Matrix4(); let tick = 0; const last = V3(1e9), lastQ = new THREE.Quaternion();
   return { homes, crowds, near: (x, y, z, R) => places.some(p => hypot(p[0] - x, p[1] - y, p[2] - z) < R + p[3] * 0.4), get count() { return all.reduce((s, c) => s + c.items.length, 0); }, update(camera, k = 1, force = false) { if (!force && (tick = (tick + 1) % 3)) return; if (!force && last.distanceToSquared(camera.position) < 0.01 && lastQ.angleTo(camera.quaternion) < 0.01) return; last.copy(camera.position); lastQ.copy(camera.quaternion); fr.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const c of all) c.cull(camera.position, fr.planes, k); } };
 }

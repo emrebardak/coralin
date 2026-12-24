@@ -1,0 +1,19 @@
+// The wooden pier: planks, posts, rope, lanterns, a ladder at the end and a board to jump from. Where the feet may stand is decided in sea.js.
+import * as THREE from './lib/three.module.min.js';
+import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
+import { Shape } from './reef.js'; import { PIER, PILES, LAMPS, deck, ground, rng, abs, min, max, sin, cos, PI, TAU } from './sea.js';
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export function createPier(scene, shore) {
+  const { add, M, box, pole, prof } = shore, r = rng(404), P = PIER, sets = new Map(), m = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), one = V3(1, 1, 1);
+  const put = (g, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { g = g.clone().applyMatrix4(m.compose(V3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), one)); if (g.index) g = g.toNonIndexed(); for (const k in g.attributes) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); sets.has(mat) || sets.set(mat, []); sets.get(mat).push(g); };
+  const slats = [0, 1, 2, 3].map(i => { const g = box(P.w * 2 + 0.12, 0.05, 0.27, 0.55, 0.012), u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, u.getX(k) + i * 0.27, u.getY(k) + i * 0.37); return g; }), wide = box(P.W * 2 + 0.1, 0.05, 0.27, 0.5, 0.012);
+  for (let z = P.z0 - 0.12, i = 0; z > P.end; z -= 0.295, i++) { const w = z < P.wide; put(w ? wide : slats[i % 4], (i * 7) % 5 ? M.dark : M.plank, P.x + (r() - 0.5) * 0.05, deck(P.x, z) - 0.025 + (r() - 0.5) * 0.008, z, z > P.ramp ? 0.08 : 0, (r() - 0.5) * 0.012); }
+  put(box(P.b * 2 + 0.02, 0.05, 2.9, 0.6), M.plank, P.x, P.y - 0.02, -31.8); put(box(P.b * 2 + 0.04, 0.012, 0.22, 1), M.red, P.x, P.y + 0.008, -33.08);
+  for (const s of [-0.75, 0.75]) put(box(0.1, 0.14, P.ramp - P.end, 0.5), M.dark, P.x + s, P.y - 0.12, (P.ramp + P.end) / 2); for (const s of [-1.95, 1.95]) put(box(0.1, 0.14, 4, 0.5), M.dark, P.x + s, P.y - 0.12, -29);
+  const rail = []; PILES.forEach(([x, z], i) => { const g = ground(x, z), right = x > P.x, end = z < P.wide, lamp = right && !end && LAMPS.some(l => abs(l - z) < 0.1), top = lamp ? 2.95 : right || end ? P.y + 0.92 : P.y + 0.16; put(pole(0.115, 0.095, top - g + 0.5, 9, 1.6), M.bark, x, g - 0.5, z); if (lamp || right || end) for (const y of [P.y + 0.75, P.y + 0.79]) put(new THREE.TorusGeometry(0.1, 0.018, 5, 12), M.rope, x, y, z, PI / 2); if (right && !end) rail.push([x, z]);
+    if (lamp) { put(box(0.5, 0.06, 0.06, 0.6), M.dark, x - 0.18, 2.82, z); put(pole(0.004, 0.004, 0.14, 4), M.rubber, x - 0.38, 2.66, z); put(prof([[0.1, 0], [0.11, 0.02], [0.05, 0.1], [0.02, 0.13]], 10), M.rubber, x - 0.38, 2.56, z); put(new THREE.SphereGeometry(0.065, 10, 8), M.bulb, x - 0.38, 2.53, z); } });
+  const rope = (a, b, sag) => { const s = new Shape(); s.tube(Array.from({ length: 10 }, (_, i) => { const t = i / 9; return V3(a[0] + (b[0] - a[0]) * t, P.y + 0.77 - sag * sin(t * PI), a[1] + (b[1] - a[1]) * t); }), () => 0.018, 5); put(s.done(), M.rope, 0, 0, 0); }; for (let i = 1; i < rail.length; i++) rope(rail[i - 1], rail[i], 0.13); rope([P.x + 2.05, -27.2], [P.x + 2.05, -30.8], 0.16); rope(rail.at(-1), [P.x + 2.05, -27.2], 0.1);
+  for (const z of [-28.72, -29.28]) put(pole(0.03, 0.03, 3.1, 8), M.steel, P.x - 2.3, -1.2, z); for (let i = 0; i < 9; i++) put(pole(0.022, 0.022, 0.56, 7), M.steel, P.x - 2.3, -1.05 + i * 0.27, -29.28, PI / 2); // the ladder
+  { const s = new Shape(); s.tube(Array.from({ length: 70 }, (_, i) => { const a = i / 69 * TAU * 4.5; return V3(cos(a) * (0.2 - 0.01 * (i / 15 | 0)), 0.03 + i / 69 * 0.13, sin(a) * (0.2 - 0.01 * (i / 15 | 0))); }), () => 0.022, 6); put(s.done(), M.rope, P.x + 1.5, P.y, -30.2); put(box(0.5, 0.32, 0.4, 0.8), M.plank, P.x + 1.55, P.y + 0.16, -28, 0, 0.3); } // a coil of rope and a crate
+  for (const [mat, l] of sets) add(mergeGeometries(l), mat);
+}

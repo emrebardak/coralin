@@ -24,9 +24,11 @@ export const rim = x => 96 + 5 * sin(x * 0.052 + 0.6) + 2.4 * sin(x * 0.13 + 2) 
 export const ROCKS = { x0: -92, x1: 92, d0: 74, d1: 116 }; // inside this band the wall mesh replaces the ground sheet
 export const WRECK = { x: 20, z: -139, y: FLOOR + 0.5, a: 2.72, roll: 0.26, trim: 0.05, k: 1.5 }, HULL = { holes: [[1.6, 0.6, 2.5, 1.75], [-4.2, 0.9, -2.4, 1.6], [6.4, 1.2, -2.2, 1.1]], cut: 7.2 }, KELP = { x: 66, d: 62, rx: 36, rd: 31 };
 export const CAVE = { mouth: [-30, -21.5, -107], hall: [-33, -18.5, -91], sky: [-36, -9, -87] };
+export const POOLS = [[22.4, 7.6, 1.75], [25.3, 9.4, 1.35], [25.1, 5.9, 1.15]]; // tide pools between the stones: x, z, size
+export const poolAt = (x, z) => { let m = 9; POOLS.forEach(([a, b, r], i) => { const dx = x - a, dz = z - b, t = atan2(dz, dx); m = min(m, hypot(dx, dz * 1.12) / (r * (1 + 0.13 * sin(t * 3 + i * 2) + 0.07 * sin(t * 5 + i)))); }); return m; }; // 0 in the middle, 1 at the rim
 const land = (x, d) => { const q = -d; return 0.105 * q - 0.028 * max(0, q - 17) + 1.9 * smooth(30, 52, q + 5 * noise(x * 0.05, 3)) + 0.16 * noise(x * 0.12, q * 0.12) * smooth(3, 12, q) + 0.7 * smooth(30, 46, q) * noise(x * 0.16, q * 0.16); };
 export function top(x, d) { // the sheet of sand and reef from the beach to the rim
-  const c = d < 36 ? mix(d, coast(x, shoreZ(x) - d), smooth(36, 16, d)) : d; if (c < 0) return land(x, c) + 1.3 * exp(-(((x - 2) / 13) ** 2) - ((shoreZ(x) - d - 25) / 5) ** 2) * smooth(0, -5, c); // close to land the island's round coast counts, further out only the reef
+  const c = d < 36 ? mix(d, coast(x, shoreZ(x) - d), smooth(36, 16, d)) : d; if (c < 0) { const p = x > 19 && x < 29 ? poolAt(x, shoreZ(x) - d) : 9, y = land(x, c) + 1.3 * exp(-(((x - 2) / 13) ** 2) - ((shoreZ(x) - d - 25) / 5) ** 2) * smooth(0, -5, c); return p > 1.5 ? y : mix(-0.36 + 0.1 * noise(x * 1.7, d * 1.7), y, smooth(0.2, 1.05, p)) + 0.1 * exp(-(((p - 1.18) / 0.16) ** 2)); } // close to land the island's round coast counts, further out only the reef
   const r = c < 14 ? -0.12 * c : c < 42 ? mix(-1.68, -4.6, smooth(8, 46, c) * 1.06 - 0.06 * smooth(8, 14, c)) : -4.6;
   let y = c < 14 ? r : min(r, -1.68) - 2.9 * smooth(42, 92, d);
   y += (0.9 * fbm(x * 0.06, d * 0.06) + 0.34 * noise(x * 0.21, d * 0.21)) * smooth(9, 34, c);
@@ -35,6 +37,13 @@ export function top(x, d) { // the sheet of sand and reef from the beach to the 
 }
 export const deep = (x, d) => FLOOR + 1.1 * fbm(x * 0.05, d * 0.05) + 0.2 * noise(x * 0.2, d * 0.2) - 0.035 * max(0, d - 118);
 const wallAt = (x, y, d) => d - rim(x) + 3.2 * smooth(-8, -29, y) - 6.5 * smooth(-24, -31, y);
+// the pier: planks from the sand out over the water, a wide end with a ladder, and a board to jump from
+export const PIER = { x: 12.5, z0: 8.6, ramp: 5.2, wide: -27, end: -31, tip: -33.2, w: 0.95, W: 2.2, b: 0.34, y: 1.05, ladder: { x: 12.5 - 2.65, z: -29 } };
+export function deck(x, z) { const a = abs(x - PIER.x); if (z > PIER.z0 || z < PIER.tip || a > PIER.W) return -99; if (z < PIER.end) return a < PIER.b ? PIER.y : -99; if (z < PIER.wide) return PIER.y; return a < PIER.w ? mix(PIER.y, 0.64, smooth(PIER.ramp - 1, PIER.z0, z)) : -99; }
+export const PILES = [...Array.from({ length: 10 }, (_, i) => 3 - i * 3.2).flatMap(z => [[PIER.x - 0.86, z], [PIER.x + 0.86, z]]), ...[-27.2, -30.8].flatMap(z => [[PIER.x - 2.05, z], [PIER.x + 2.05, z]])];
+export const LAMPS = [0, 1, 2, 3, 4].map(i => 3 - i * 6.4); // z of the lanterns; view.js lights the planks under them
+const piles = (x, z) => { if (abs(x - PIER.x) > 4 || z > 6 || z < -34) return 9; let m = 9; for (const [a, b] of PILES) m = min(m, hypot(x - a, z - b) - 0.12); return m; };
+export const footing = (x, z, feet) => { const g = ground(x, z), d = deck(x, z); return d > g && feet > d - 0.45 ? d : g; }; // what carries the feet: planks only for those who are not below them
 export const ground = (x, z) => { const d = out(x, z); if (d < ROCKS.d0) return top(x, d); const r = rim(x), a = top(x, d), b = deep(x, d); return d < r - 1.5 ? a : mix(a, b, smooth(r - 1.5, r + 3.5, d)); };
 const capsule = (x, y, z, a, b, r0, r1) => { const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], t = clamp(((x - a[0]) * bx + (y - a[1]) * by + (z - a[2]) * bz) / (bx * bx + by * by + bz * bz)); return hypot(x - a[0] - bx * t, y - a[1] - by * t, z - a[2] - bz * t) - mix(r0, r1, t); };
 export const cave = (x, y, z) => { const h = hypot((x - CAVE.hall[0]) / 7.6, (y - CAVE.hall[1]) / 4.9, (z - CAVE.hall[2]) / 6.6), k = 4.9 * (h - 1), t = capsule(x, y, z, CAVE.mouth, CAVE.hall, 3.3, 2.6), s = capsule(x, y, z, CAVE.hall, [CAVE.sky[0], -4, CAVE.sky[2]], 2.7, 2.5), side = capsule(x, y, z, CAVE.hall, [-48, -23, -103], 1.8, 2.3); return min(k, t, s, side); };
@@ -58,7 +67,7 @@ export function hull(x, y, z) { // the ship's planks: sides, deck and ends, minu
   if (hypot(x - WRECK.x, z - WRECK.z) > 22 || y > -17) return 9; const [a, b, c] = toShip(x, y, z); if (b > 3.6 || b < -2.4 || a < -11 || a > 10.5) return 5; let i = 0; while (i < BEAM.length - 2 && b > BEAM[i + 1][0]) i++; const w = mix(BEAM[i][1], BEAM[i + 1][1], clamp((b - BEAM[i][0]) / (BEAM[i + 1][0] - BEAM[i][0]))) * sqrt(max(0.004, 1 - clamp(abs((a + 0.6) / 9.3)) ** 4)), top2 = 2.4 + 0.06 * a * a * 0.4;
   let d = max(abs(abs(c) - w) - 0.1, b - top2); d = min(d, max(abs(b - 1.62) - 0.12, abs(c) - w)); for (const [p, q, r, R] of HULL.holes) d = max(d, R * 0.92 - hypot(a - p, b - q, (c - r) * 0.8)); return d * WRECK.k;
 }
-export const solid = (x, y, z) => min(inBand(x, z) ? rock(x, y, z) * 0.8 : y - ground(x, z), heads(x, y, z), hull(x, y, z));
+export const solid = (x, y, z) => min(inBand(x, z) ? rock(x, y, z) * 0.8 : y - ground(x, z), heads(x, y, z), hull(x, y, z), piles(x, z));
 
 // ---- waves. The same sums are written again in GLSL below; the test compares the wording of the numbers -----------
 export const SWELL = [[0.21, 0.98, 0.31, 0.125], [-0.42, 0.91, 0.46, 0.075], [0.62, 0.78, 0.74, 0.045], [-0.15, 0.99, 1.23, 0.026], [0.85, 0.53, 1.9, 0.013]]; // direction x, z, waves per metre * 2pi, height
@@ -67,7 +76,7 @@ export function wave(x, z, t) {
   const d = coast(x, z), a = smooth(2, 38, d); let y = 0; for (const [dx, dz, k, h] of SWELL) y += h * sin((dx * x + dz * z) * k - t * sqrt(9.8 * k)); y *= a;
   const p = SURF.k * d + SURF.w * t + 0.5 * sin(x * 0.05 + 1), c = 0.5 + 0.5 * sin(p), m = 0.62 + 0.38 * sin(x * 0.083 + t * 0.11 + floor((p + PI / 2) / TAU) * 2.4);
   y += 0.62 * m * c * c * c * c * smooth(-1, 6, d) * (1 - smooth(12, 40, d));
-  return y + (0.02 + 0.13 * sin(SURF.w * t + 0.5 * sin(x * 0.05 + 1) + 0.9)) * (1 - smooth(1, 9, d));
+  return y + (0.02 + 0.13 * sin(SURF.w * t + 0.5 * sin(x * 0.05 + 1) + 0.9) * smooth(-4, -2.4, d)) * (1 - smooth(1, 9, d));
 }
 export const GLSL = `
 float shoreZ(float x){ return 3.0*sin(x*0.045)+1.5*sin(x*0.11+1.0); }
@@ -78,7 +87,7 @@ float waveY(vec2 q, float t, out float brk){
   y *= a; float s = 0.5*sin(q.x*0.05+1.0), p = ${SURF.k}*d + ${SURF.w}*t + s, c = 0.5+0.5*sin(p);
   float m = 0.62+0.38*sin(q.x*0.083+t*0.11+floor((p+1.5707963)/6.2831853)*2.4), e = smoothstep(-1.0,6.0,d)*(1.0-smoothstep(12.0,40.0,d));
   float u = 0.62*m*c*c*c*c*e; y += u; brk = u;
-  return y + (0.02+0.13*sin(${SURF.w}*t+s+0.9))*(1.0-smoothstep(1.0,9.0,d)); }
+  return y + (0.02+0.13*sin(${SURF.w}*t+s+0.9)*smoothstep(-4.0,-2.4,d))*(1.0-smoothstep(1.0,9.0,d)); }
 float waveY(vec2 q, float t){ float b; return waveY(q,t,b); }`;
 
 // ---- the swimmer --------------------------------------------------------------------------
@@ -86,12 +95,12 @@ export const EYE = 1.66, BREATH = 38, FREE = 10.5; // seconds of air without a t
 export const spawn = () => ({ x: 3, z: 17, y: 0, vx: 0, vy: 0, vz: 0, yaw: 0.1, pitch: -0.04, mode: 'walk', air: BREATH, tank: false, under: false, tired: false, stroke: 0, blocked: '' });
 // me.y is the eye. want: { f, s, up, fast } each -1..1
 export function step(me, want, dt, t, bump = null) {
-  const g = ground(me.x, me.z), w = wave(me.x, me.z, t), deepEnough = w - g; me.blocked = '';
-  if (me.mode === 'walk' && deepEnough > 1.36) { me.mode = 'swim'; me.vy = min(me.vy, 0); } else if (me.mode === 'swim' && deepEnough < 1.12 && me.y - g < 1.75) me.mode = 'walk';
+  const g = footing(me.x, me.z, me.y - EYE), w = wave(me.x, me.z, t), deepEnough = w - g; me.blocked = '';
+  if (me.mode === 'walk' && deepEnough > 1.36 && me.y < w + 0.45) { me.mode = 'swim'; me.vy = min(me.vy, 0); } else if (me.mode === 'swim' && deepEnough < 1.12 && me.y - g < 1.75) me.mode = 'walk';
   const sy = sin(me.yaw), cy = cos(me.yaw), l = max(1, hypot(want.f, want.s)), f = want.f / l, s = want.s / l;
   if (me.mode === 'walk') {
-    const wet = clamp(deepEnough / 1.3), v = (want.fast ? 4.6 : 2.7) * (1 - 0.62 * wet), k = 1 - exp(-dt * 9); me.vx += ((-sy * f + cy * s) * v - me.vx) * k; me.vz += ((-cy * f - sy * s) * v - me.vz) * k;
-    me.x += me.vx * dt; me.z += me.vz * dt; const feet = ground(me.x, me.z) + EYE; me.vy = me.y > feet + 0.02 ? me.vy - 9.8 * dt : 0; if (want.up > 0 && me.y <= feet + 0.03 && wet < 0.5) me.vy = 3.4;
+    const x0 = me.x, z0 = me.z, wet = clamp((w - max(g, me.y - EYE)) / 1.3), v = (want.fast ? 4.6 : 2.7) * (1 - 0.62 * wet), k = 1 - exp(-dt * 9); me.vx += ((-sy * f + cy * s) * v - me.vx) * k; me.vz += ((-cy * f - sy * s) * v - me.vz) * k;
+    me.x += me.vx * dt; me.z += me.vz * dt; const beam = (x, z) => { const d = deck(x, z); return d > -9 && me.y - EYE < d - 0.45 && me.y > d - 0.28 && ground(x, z) < d - 0.45; }; if (beam(me.x, me.z) && !beam(x0, z0)) { if (!beam(x0, me.z)) me.x = x0; else if (!beam(me.x, z0)) me.z = z0; else { me.x = x0; me.z = z0; } } /* no walking with the head through the planks */ const feet = footing(me.x, me.z, me.y - EYE) + EYE; me.vy = me.y > feet + 0.02 ? me.vy - 9.8 * dt : 0; if (want.up > 0 && me.y <= feet + 0.03 && wet < 0.5) me.vy = 3.4;
     me.y += me.vy * dt; if (me.y < feet) me.y += min((feet - me.y) * min(1, dt * 14), dt * (1.2 + 1.2 * hypot(me.vx, me.vz)) + max(0, feet - me.y - 1.75)); /* stand up at a human speed */
   } else {
     const fins = me.tank, v = (fins ? 3.1 : 2.1) * (want.fast ? 1.65 : 1), cp = cos(me.pitch), sp = sin(me.pitch), surface = w + 0.17, atTop = me.y > surface - 0.4;
@@ -100,7 +109,7 @@ export function step(me, want, dt, t, bump = null) {
     const depth = -me.y; if (!me.tank) { if (me.air <= 0) me.tired = true; if (me.tired) { uy = max(uy, 1.5); me.blocked = 'air'; } else if (depth > FREE - 2) { uy += smooth(FREE - 2, FREE, depth) * 2.4 * (uy < 0 ? -uy / 2 + 0.25 : 0.25); if (depth > FREE - 0.7 && want.f * sp < -0.1) me.blocked = 'deep'; } else if (!want.up && abs(uy) < 0.05) uy = atTop ? 0 : 0.28; }
     const k = 1 - exp(-dt * 2.3); me.vx += (ux - me.vx) * k; me.vy += (uy - me.vy) * k; me.vz += (uz - me.vz) * k;
     me.x += me.vx * dt; me.y += me.vy * dt; me.z += me.vz * dt;
-    const s2 = wave(me.x, me.z, t) + 0.17; if (me.y > s2) { me.y = s2; me.vy = min(me.vy, 0); } else if (me.y > s2 - 0.45 && uy >= -0.05) me.y += (s2 - me.y) * min(1, dt * 5); // float: ride up and down with the waves
+    const s2 = wave(me.x, me.z, t) + 0.17; if (me.y > s2) { me.y -= min(me.y - s2, max(0, 5 + min(0, me.vy)) * dt); me.vy = min(me.vy, 0); } else if (me.y > s2 - 0.45 && uy >= -0.05) me.y += (s2 - me.y) * min(1, dt * 5); // float: ride up and down with the waves
     me.stroke += dt * (0.35 + hypot(me.vx, me.vy, me.vz) * 0.42);
   }
   // the edges of the world push back softly
