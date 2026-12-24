@@ -116,7 +116,7 @@ export async function createView(canvas, { lite = false, pixel = 0 } = {}) { // 
         float n = texture2D(uNoise, q * 0.045 + uTime * 0.004).r, p = ${0.42} * d + ${0.92} * uTime + 0.5 * sin(q.x * 0.05 + 1.0) + (n - 0.5) * 0.9 + (texture2D(uNoise, q * 0.31).r - 0.5) * 0.35, since = fract((p - 1.5707963) / 6.2831853), zone = smoothstep(15.0, 6.0, d) * smoothstep(-2.0, 0.5, d);
         float f1 = texture2D(uFoam, q * 0.36 + n * 0.12 + vec2(0.0, uTime * 0.02)).r, f2 = texture2D(uFoam, vec2(-q.y, q.x) * 0.81 - n * 0.2).r, lace = max(f1, f2 * 0.75);
         float m = smoothstep(0.14, 0.46, brk * (0.5 + n)) * smoothstep(17.0, 9.0, d) * 0.95 + zone * exp(-since * 3.4) * (0.35 + n * 0.75) + smoothstep(0.16 * n + 0.03, 0.0, thick * abs(I.y)) * 0.8 * smoothstep(3.0, 1.0, d); m = clamp(m, 0.0, ${PIX ? '0.74' : '0.86'}); float fo = smoothstep(1.0 - m, 1.22 - m, lace * 0.74 + n * 0.34); float far = smoothstep(0.55, 0.9, texture2D(uNoise, q * 0.013 + uTime * 0.003).r) * smoothstep(0.62, 0.9, h * 1.6 + 0.35) * smoothstep(20.0, 50.0, d) * lace * 0.5; fo = clamp(fo + far, 0.0, 1.0) * 0.92;
-        vec3 fl = (uSun * (0.4 + 0.6 * max(dot(N, uSunDir), 0.0)) * 0.6 + skyTex(vec3(0.0, 1.0, 0.0), 6.0) * 0.5) * ${PIX ? '1.7' : '(0.62 + 0.5 * texture2D(uFoam, q * 1.6 + n * 0.5).r * (0.4 + n))'}; ${PIX ? 'fl *= lace * 0.74 + n * 0.34 > 1.12 - m ? 1.0 : 0.62; fo = fo > 0.45 ? 1.0 : 0.0;' : ''} col = mix(col, fl, fo); col = murk(col, vec3(vP.x, uSea + 0.01, vP.z), vec3(cameraPosition.x, max(cameraPosition.y, uSea + 0.02), cameraPosition.z));
+        vec3 fl = (uSun * (0.4 + 0.6 * max(dot(N, uSunDir), 0.0)) * 0.6 + skyTex(vec3(0.0, 1.0, 0.0), 6.0) * 0.5) * ${PIX ? '1.7' : '(0.62 + 0.5 * texture2D(uFoam, q * 1.6 + n * 0.5).r * (0.4 + n))'}; ${PIX ? 'fl = mix(fl, dot(fl, vec3(0.34, 0.5, 0.16)) * vec3(1.3, 1.08, 0.86), uSkyMix); fl *= lace * 0.74 + n * 0.34 > 1.12 - m ? 1.0 : 0.62; fo = fo > 0.45 ? 1.0 : 0.0;' : ''} col = mix(col, fl, fo); col = murk(col, vec3(vP.x, uSea + 0.01, vP.z), vec3(cameraPosition.x, max(cameraPosition.y, uSea + 0.02), cameraPosition.z));
       } else {
         // from below: a bright round window of sky, and around it a mirror of the reef
         vec3 M = -N; if (dot(M, -I) < 0.02) M = normalize(M - I * (0.02 - dot(M, -I))); vec3 T = refract(I, M, 1.333); float c = max(dot(M, -I), 0.0), F = dot(T, T) < 0.01 ? 1.0 : 0.02 + 0.98 * pow(1.0 - c, 5.0); if (F < 1.0) { float ct = max(dot(-M, T), 0.0); F = mix(F, 1.0, pow(1.0 - ct, 4.0)); }
@@ -163,7 +163,7 @@ col += (fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 61.0, vec2(12.9898, 78.23
   }
   const fx = { drops: 0, mask: 0, rest: 0, bloom: true, rays: true, shadowEvery: 3 };
   function onGrid() { // turn in whole art pixels and slide the canvas by what is left over: sharp and smooth at once
-    const q = camera.rotation, s = camera.fov * PI / 180 / H, sy = s / Math.max(0.25, Math.cos(q.x)), y = Math.round(q.y / sy) * sy, x = Math.round(q.x / s) * s; canvas.style.transform = `translate(${((q.y - y) / sy * cell).toFixed(2)}px,${((q.x - x) / s * cell).toFixed(2)}px)`; q.y = y; q.x = x;
+    const q = camera.rotation, s = 2 * Math.tan(camera.fov * PI / 360) / H, d = devicePixelRatio || 1, whole = v => Math.round(v * cell * d) / d, sy = s / Math.max(0.25, Math.cos(q.x)), y = Math.round(q.y / sy) * sy, x = Math.round(q.x / s) * s; canvas.style.transform = `translate(${whole((q.y - y) / sy)}px,${whole((q.x - x) / s)}px)`; q.y = y; q.x = x;
   }
   function render(t) {
     if (PIX) onGrid();
