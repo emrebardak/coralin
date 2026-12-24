@@ -92,7 +92,7 @@ export function step(me, want, dt, t, bump = null) {
   if (me.mode === 'walk') {
     const wet = clamp(deepEnough / 1.3), v = (want.fast ? 4.6 : 2.7) * (1 - 0.62 * wet), k = 1 - exp(-dt * 9); me.vx += ((-sy * f + cy * s) * v - me.vx) * k; me.vz += ((-cy * f - sy * s) * v - me.vz) * k;
     me.x += me.vx * dt; me.z += me.vz * dt; const feet = ground(me.x, me.z) + EYE; me.vy = me.y > feet + 0.02 ? me.vy - 9.8 * dt : 0; if (want.up > 0 && me.y <= feet + 0.03 && wet < 0.5) me.vy = 3.4;
-    me.y += me.vy * dt; if (me.y < feet) me.y += (feet - me.y) * min(1, dt * 14);
+    me.y += me.vy * dt; if (me.y < feet) me.y += min((feet - me.y) * min(1, dt * 14), dt * (1.2 + 1.2 * hypot(me.vx, me.vz)) + max(0, feet - me.y - 1.75)); /* stand up at a human speed */
   } else {
     const fins = me.tank, v = (fins ? 3.1 : 2.1) * (want.fast ? 1.65 : 1), cp = cos(me.pitch), sp = sin(me.pitch), surface = w + 0.17, atTop = me.y > surface - 0.4;
     let ux = (-sy * cp * f + cy * s) * v, uz = (-cy * cp * f - sy * s) * v, uy = sp * f * v + want.up * v * 0.8;
@@ -104,9 +104,9 @@ export function step(me, want, dt, t, bump = null) {
     me.stroke += dt * (0.35 + hypot(me.vx, me.vy, me.vz) * 0.42);
   }
   // the edges of the world push back softly
-  const d = out(me.x, me.z); if (abs(me.x) > EDGE) { me.x -= Math.sign(me.x) * (abs(me.x) - EDGE) * min(1, dt * 3); me.blocked ||= 'edge'; } if (d > FAR) { me.z += (d - FAR) * min(1, dt * 3); me.blocked ||= 'edge'; } const far = d < 10 ? coast(me.x, me.z) - 40 - 80 * smooth(-25, 10, d) : 0; if (far > 0) { const ax = me.x - ISLE.x, az = me.z - ISLE.z, n = hypot(ax, az), p = far * min(1, dt * 3); me.x -= ax / n * p; me.z -= az / n * p; me.blocked ||= 'edge'; }
+  const d = out(me.x, me.z); if (abs(me.x) > EDGE) { me.x -= Math.sign(me.x) * min((abs(me.x) - EDGE) * 3, 5.5) * dt; me.blocked ||= 'edge'; } if (d > FAR) { me.z += min((d - FAR) * 3, 5.5) * dt; me.blocked ||= 'edge'; } const far = d < 10 ? coast(me.x, me.z) - 40 - 80 * smooth(-60, 10, d) : 0; if (far > 0) { const ax = me.x - ISLE.x, az = me.z - ISLE.z, n = hypot(ax, az), p = min(far * 3, 5.5) * dt; me.x -= ax / n * p; me.z -= az / n * p; me.blocked ||= 'edge'; }
   // stone and sand
-  if (me.mode === 'swim') for (let i = 0; i < 3; i++) { const R = 0.55, q = solid(me.x, me.y, me.z); if (q > R) break; const e = 0.12, nx = solid(me.x + e, me.y, me.z) - solid(me.x - e, me.y, me.z), ny = solid(me.x, me.y + e, me.z) - solid(me.x, me.y - e, me.z), nz = solid(me.x, me.y, me.z + e) - solid(me.x, me.y, me.z - e), n = hypot(nx, ny, nz) || 1, p = min(R - q, 0.6); me.x += nx / n * p; me.y += ny / n * p; me.z += nz / n * p; const into = (me.vx * nx + me.vy * ny + me.vz * nz) / n; if (into < 0) { me.vx -= into * nx / n; me.vy -= into * ny / n; me.vz -= into * nz / n; } }
+  let left = 6 * dt; if (me.mode === 'swim') for (let i = 0; i < 3 && left > 0; i++) { /* pushed out firmly, never thrown */ const R = 0.55, q = solid(me.x, me.y, me.z); if (q > R) break; const e = 0.12, nx = solid(me.x + e, me.y, me.z) - solid(me.x - e, me.y, me.z), ny = solid(me.x, me.y + e, me.z) - solid(me.x, me.y - e, me.z), nz = solid(me.x, me.y, me.z + e) - solid(me.x, me.y, me.z - e), n = hypot(nx, ny, nz) || 1, p = min(R - q, left); left -= p; me.x += nx / n * p; me.y += ny / n * p; me.z += nz / n * p; const into = (me.vx * nx + me.vy * ny + me.vz * nz) / n; if (into < 0) { me.vx -= into * nx / n; me.vy -= into * ny / n; me.vz -= into * nz / n; } }
   bump?.(me);
   me.under = me.y < wave(me.x, me.z, t) - 0.02;
   if (me.under && !me.tank) me.air = max(0, me.air - dt); else { me.air = min(BREATH, me.air + dt * BREATH / 2.5); if (me.air > BREATH * 0.6) me.tired = false; }

@@ -1,1 +1,1 @@
-{ "name": "lagoon", "private": true, "type": "module", "scripts": { "dev": "node dev.mjs", "test": "node sea.test.mjs && node shape.test.mjs && node lang.test.mjs" } }
+{ "name": "lagoon", "private": true, "type": "module", "scripts": { "dev": "node dev.mjs", "test": "node sea.test.mjs && node shape.test.mjs && node lang.test.mjs && node mouse.test.mjs" } }
