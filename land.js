@@ -50,5 +50,5 @@ export async function createLand(scene, { lite }) {
 
   const heads = Array.from({ length: 4 }, (_, v) => { const n = lite ? 24 : 46, g = carve(n, n, n, (i, j, k, q) => { q[0] = (i / (n - 1) - 0.5) * 2.7; q[1] = (j / (n - 1) - 0.5) * 2.7; q[2] = (k / (n - 1) - 0.5) * 2.7; }, (x, y, z) => hypot(x, y > 0 ? y : y * 0.8, z) - 0.93 - 0.2 * noise3(x * 1.7 + v * 9, y * 1.7, z * 1.7) - 0.13 * noise3(x * 4.1, y * 4.1 + v * 7, z * 4.1) + 0.1 * sin(y * 7 + v)); g.computeVertexNormals(); return g; });
   const hm = stone('i'), headMesh = heads.map((g, v) => { const l = HEADS.filter(h => h.v === v), o = new THREE.InstancedMesh(g, hm, l.length), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0); l.forEach((h, i) => { h.m = new THREE.Matrix4().compose(new THREE.Vector3(h.x, h.y, h.z), q.setFromAxisAngle(up, h.a), new THREE.Vector3(h.rx, h.ry, h.rz)); o.setMatrixAt(i, h.m); }); o.castShadow = o.receiveShadow = true; scene.add(o); return o; });
-  return { wallG, heads, textures: T, stone };
+  return { wallG, heads, textures: T, stone, rock: { uniforms: T, head: SAM + TRI } };
 }
