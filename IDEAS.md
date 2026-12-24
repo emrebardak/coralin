@@ -1,4 +1,4 @@
-# Ideas for Lagoon
+# Ideas for Coralin
 
 Best first. None of these is built yet.
 

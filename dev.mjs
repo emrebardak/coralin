@@ -6,4 +6,4 @@ createServer(async (q, r) => {
     const path = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (path.includes('..') || !/^\/($|[\w-]+\.(js|html)$|(assets|lib)\/[\w/.-]+$)/.test(path)) return r.writeHead(404).end(); // only the game itself
     const file = join(root, path === '/' ? 'index.html' : path), data = await readFile(file); r.writeHead(200, { 'content-type': TYPE[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' }).end(data);
   } catch (e) { r.writeHead(e.code === 'ENOENT' || e.code === 'EISDIR' ? 404 : 400).end(); }
-}).listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => { console.log(`Lagoon: http://localhost:${port}`); if (lan) for (const a of Object.values(networkInterfaces()).flat()) if (a.family === 'IPv4' && !a.internal) console.log(`On your phone: http://${a.address}:${port}`); });
+}).listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => { console.log(`Coralin: http://localhost:${port}`); if (lan) for (const a of Object.values(networkInterfaces()).flat()) if (a.family === 'IPv4' && !a.internal) console.log(`On your phone: http://${a.address}:${port}`); });
