@@ -3,10 +3,11 @@ import * as THREE from './lib/three.module.min.js';
 import { wet, tex, U, PIX } from './view.js';
 import { top, deep, rock, shoreZ, ROCKS, HEADS, reefy, noise3, noise, fbm, smooth, clamp, hypot, abs, min, max, sin, cos, sqrt } from './sea.js';
 
-// turns "below zero is solid" into triangles. at(i,j,k) gives the place of a grid corner
-export function carve(nx, ny, nz, at, f) {
+// turns "below zero is solid" into triangles. at(i,j,k) gives the place of a grid corner.
+// far: blocks of 4 x 4 x 4 whose middle is further than this from the surface are filled without looking closer (0 looks everywhere)
+export function carve(nx, ny, nz, at, f, far = 0) {
   const v = new Float32Array(nx * ny * nz), id = new Int32Array(nx * ny * nz).fill(-1), P = [], I = [], sx = 1, sy = nx, sz = nx * ny, q = [0, 0, 0];
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { at(i, j, k, q); v[i + j * sy + k * sz] = f(q[0], q[1], q[2]); }
+  for (let K = 0; K < nz; K += 4) for (let J = 0; J < ny; J += 4) for (let H = 0; H < nx; H += 4) { let c = 0; if (far) { at(H + 1.5, J + 1.5, K + 1.5, q); c = f(q[0], q[1], q[2]); } const skip = far > 0 && Math.abs(c) > far; for (let k = K; k < Math.min(K + 4, nz); k++) for (let j = J; j < Math.min(J + 4, ny); j++) for (let i = H; i < Math.min(H + 4, nx); i++) { if (skip) { v[i + j * sy + k * sz] = c; continue; } at(i, j, k, q); v[i + j * sy + k * sz] = f(q[0], q[1], q[2]); } }
   const off = [0, sx, sy, sx + sy, sz, sx + sz, sy + sz, sx + sy + sz], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { const c = i + j * sy + k * sz; let m = 0; for (let n = 0; n < 8; n++) if (v[c + off[n]] < 0) m |= 1 << n; if (m === 0 || m === 255) continue; let a = 0, b = 0, d = 0, n = 0; for (const [p, r] of E) { if ((m >> p & 1) === (m >> r & 1)) continue; const g = v[c + off[p]], h = v[c + off[r]], t = g / (g - h); a += (p & 1) + ((r & 1) - (p & 1)) * t; b += (p >> 1 & 1) + ((r >> 1 & 1) - (p >> 1 & 1)) * t; d += (p >> 2) + ((r >> 2) - (p >> 2)) * t; n++; } at(i + a / n, j + b / n, k + d / n, q); id[c] = P.length / 3; P.push(q[0], q[1], q[2]); }
   const face = (c, a, b, flip) => { const p = id[c], r = id[c - a], s = id[c - a - b], t = id[c - b]; if (p < 0 || r < 0 || s < 0 || t < 0) return; flip ? I.push(p, s, r, p, t, s) : I.push(p, r, s, p, s, t); };
@@ -44,7 +45,7 @@ export async function createLand(scene, { lite }) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('reef', new THREE.BufferAttribute(rf, 1)); g.setIndex(I); g.computeVertexNormals(); const o = new THREE.Mesh(g, ground); o.receiveShadow = true; scene.add(o);
   }
   const s = lite ? 0.8 : 0.5, nx = Math.round((ROCKS.x1 - ROCKS.x0) / s) + 1, ny = Math.round(31 / s), nd = Math.round((ROCKS.d1 - ROCKS.d0) / s) + 1, sd = (ROCKS.d1 - ROCKS.d0) / (nd - 2), sx = (ROCKS.x1 - ROCKS.x0) / (nx - 2);
-  const wallG = carve(nx, ny, nd, (i, j, k, q) => { const x = ROCKS.x0 + (i - 0.5) * sx; q[0] = x; q[1] = -33.5 + j * s; q[2] = shoreZ(x) - (ROCKS.d0 + (k - 0.5) * sd); }, rock); // z runs the other way here, which turns the triangles over
+  const wallG = carve(nx, ny, nd, (i, j, k, q) => { const x = ROCKS.x0 + (i - 0.5) * sx; q[0] = x; q[1] = -33.5 + j * s; q[2] = shoreZ(x) - (ROCKS.d0 + (k - 0.5) * sd); }, rock, 6); // z runs the other way here, which turns the triangles over
   { const a = wallG.index.array; for (let i = 0; i < a.length; i += 3) { const t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; } } wallG.computeVertexNormals(); const wall = new THREE.Mesh(wallG, stone()); wall.receiveShadow = wall.castShadow = true; scene.add(wall);
 
   const heads = Array.from({ length: 4 }, (_, v) => { const n = lite ? 24 : 46, g = carve(n, n, n, (i, j, k, q) => { q[0] = (i / (n - 1) - 0.5) * 2.7; q[1] = (j / (n - 1) - 0.5) * 2.7; q[2] = (k / (n - 1) - 0.5) * 2.7; }, (x, y, z) => hypot(x, y > 0 ? y : y * 0.8, z) - 0.93 - 0.2 * noise3(x * 1.7 + v * 9, y * 1.7, z * 1.7) - 0.13 * noise3(x * 4.1, y * 4.1 + v * 7, z * 4.1) + 0.1 * sin(y * 7 + v)); g.computeVertexNormals(); return g; });
