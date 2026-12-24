@@ -8,7 +8,7 @@ export const HOURS = {
   sunset: { az: -0.2, el: 0.1075, sunU: 0.6001, sun: C(1, 0.5, 0.2), power: 3.1, sky: 0.95, amb: 0.5, shallow: C(0.07, 0.36, 0.45), deep: C(0.01, 0.07, 0.2), lagoon: C(0.05, 0.25, 0.32), blue: C(0.02, 0.075, 0.16), rays: 0.55, exposure: 1.02 },
 };
 export const U = { // shared by every shader
-  uTime: { value: 0 }, uSea: { value: 0 }, uSunDir: { value: V3(0, 1, 0) }, uSunW: { value: V3(0, 1, 0) }, uSun: { value: C(1, 1, 1) }, uShallow: { value: C(0, 0, 0) }, uDeep: { value: C(0, 0, 0) }, uLagoon: { value: C(0, 0, 0) }, uBlue: { value: C(0, 0, 0) }, uSigma: { value: C(0.092, 0.05, 0.045) },
+  uTime: { value: 0 }, uDiver: { value: V3(0, 99, 0) }, uSea: { value: 0 }, uSunDir: { value: V3(0, 1, 0) }, uSunW: { value: V3(0, 1, 0) }, uSun: { value: C(1, 1, 1) }, uShallow: { value: C(0, 0, 0) }, uDeep: { value: C(0, 0, 0) }, uLagoon: { value: C(0, 0, 0) }, uBlue: { value: C(0, 0, 0) }, uSigma: { value: C(0.092, 0.05, 0.045) },
   uCaustic: { value: null }, uNoise: { value: null }, uFoam: { value: null }, uRipple: { value: null }, uSkyA: { value: null }, uSkyB: { value: null }, uSkyMix: { value: 0 }, uSkyK: { value: 1 }, uTurnA: { value: 0 }, uTurnB: { value: 0 },
 };
 export let PIX = false; // drawn as pixel art
@@ -55,7 +55,7 @@ export function wet(m, o = {}) {
   if (PIX) { m.alphaToCoverage = false; if (m.transparent) Object.assign(m, KEEP); }
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, ENV, o.uniforms); const both = `varying vec3 vW;\n${o.vars || ''}\n`;
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\n${both}${o.vhead || ''}`).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${o.vnormal || ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vert || ''}`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime; uniform vec3 uDiver;\n${both}${o.vhead || ''}`).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${o.vnormal || ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vert || ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\nvec4 wp_ = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwp_ = instanceMatrix * wp_;\n#endif\nvW = (modelMatrix * wp_).xyz;\n${o.after || ''}`);
     let f = s.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}\n${both}${o.head || ''}`);
     f = f.replace('#include <lights_fragment_begin>', chunk('lights_fragment_begin').replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\ndirectLight.color *= sunThrough(vW);'))
@@ -167,7 +167,7 @@ col += (fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 61.0, vec2(12.9898, 78.23
   }
   function render(t) {
     if (PIX) onGrid();
-    U.uTime.value = t; const e = camera.position; U.uSea.value = wave(e.x, e.z, t); const under = clamp((U.uSea.value - e.y) * 6 + 0.5); camera.updateMatrixWorld(); if (frame % fx.shadowEvery === 0) shadow(); renderer.info.reset();
+    U.uTime.value = t; const e = camera.position; U.uDiver.value.copy(e); U.uDiver.value.y -= 0.35; U.uSea.value = wave(e.x, e.z, t); const under = clamp((U.uSea.value - e.y) * 6 + 0.5); camera.updateMatrixWorld(); if (frame % fx.shadowEvery === 0) shadow(); renderer.info.reset();
     renderer.setRenderTarget(world); renderer.clear(); renderer.render(scene, camera); copy.uniforms.t.value = world.texture; renderer.setRenderTarget(mixed); renderer.clear(); draw(copy, mixed); renderer.render(over, camera);
     vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); P.uInvVP.value.copy(vp).invert(); const raysOn = under > 0 && fx.rays; if (raysOn) { rayMat.uniforms.uRays.value = 0.42 * now.rays; rayMat.uniforms.uFrame.value = PIX ? 0 : frame % 8; quad.material = rayMat; const cp = flat.position; cp.copy(e); flat.updateMatrixWorld(); renderer.setRenderTarget(rays); renderer.render(qs, flat); cp.set(0, 0, 0); flat.updateMatrixWorld(); }
     if (fx.bloom) { let src = mixed; blurs.forEach((b, i) => { down.uniforms.t.value = src.texture; down.uniforms.px.value.set(1 / src.width, 1 / src.height); down.uniforms.cut.value = i ? 0 : 0.9; draw(down, b); src = b; }); for (let i = blurs.length - 2; i >= 0; i--) { up.uniforms.t.value = src.texture; up.uniforms.base.value = blurs[i].texture; up.uniforms.px.value.set(1 / src.width, 1 / src.height); draw(up, ups[i]); src = ups[i]; } end.uniforms.tB.value = src.texture; }
