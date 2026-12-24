@@ -38,8 +38,8 @@ vec3 murk(vec3 col, vec3 p, vec3 eye){
   vec3 v = p - eye; float L = length(v), a = eye.y - uSea, b = p.y - uSea; vec3 dir = v / max(L, 1e-4);
 #ifdef PIXEL
   if (a >= 0.0 && b >= 0.0) return mix(col, tidy(skyTex(normalize(vec3(dir.x, 0.05, dir.z)), 5.0), 0.8), steps(0.8 * (1.0 - exp(-max(L - 60.0, 0.0) * 0.0014)), 6.0));
-  float lo = min(a, b), hi = max(a, b), W = hi <= 0.0 ? L : L * lo / (lo - hi); if (a < 0.0) { float f = steps(1.0 - exp(-max(W - 2.5, 0.0) * 0.06), 8.0); return mix(sink(col, f), openWater(dir, -a), f); }
-  return mix(col, tone(${ID.sea}.0, clamp(5.9 - 3.6 * smoothstep(0.5, 26.0, W) + (bay() - 0.5) * 0.9, 0.0, 6.0)) * mix(vec3(1.0), vec3(1.0, 0.7, 0.8), uSkyMix), steps(1.0 - exp(-W * 0.085), 8.0));
+  float lo = min(a, b), hi = max(a, b), W = hi <= 0.0 ? L : L * lo / (lo - hi); if (a < 0.0) { float f = steps(1.0 - exp(-max(W - 3.5, 0.0) * 0.062), 8.0); return mix(sink(col, f), openWater(dir, -a), f); }
+  float sh = 1.0 - exp(-W * 0.085); col *= mix(vec3(1.0), vec3(0.42, 0.98, 0.9), min(sh * 1.7, 1.0)); return mix(col, tone(${ID.sea}.0, clamp(5.9 - 3.6 * smoothstep(0.5, 26.0, W) + (bay() - 0.5) * 0.9, 0.0, 6.0)) * mix(vec3(1.0), vec3(1.0, 0.7, 0.8), uSkyMix), steps(1.0 - exp(-W * 0.085), 8.0));
 #else
   if (a >= 0.0 && b >= 0.0) { float hz = 1.0 - exp(-max(L - 60.0, 0.0) * 0.0011); return mix(col, skyTex(normalize(vec3(dir.x, 0.05, dir.z)), 5.0), hz * 0.8); }
   float lo = min(a, b), hi = max(a, b), W = hi <= 0.0 ? L : L * lo / (lo - hi); vec3 T = exp(-W * uSigma);
@@ -101,7 +101,7 @@ export async function createView(canvas, { lite = false, pixel = 0 } = {}) { // 
     vec3 rip(vec2 q){ return texture2D(uRipple, q).xyz * 2.0 - 1.0; }
     void main(){
       vec2 uv = gl_FragCoord.xy / uRes; float zs = linZ(texture2D(tDepth, uv).r); if (zs < vZ) discard;
-      vec2 q = vP.xz; float dist = length(vP - cameraPosition), brk, e = 0.06 + dist * 0.004, h = waveY(q, uTime, brk), d = shoreZ(q.x) - q.y; float hx = waveY(q + vec2(e, 0.0), uTime), hz = waveY(q + vec2(0.0, e), uTime);
+      vec2 q = vP.xz; float dist = length(vP - cameraPosition), brk, e = 0.06 + dist * 0.004, h = waveY(q, uTime, brk), d = coast(q); float hx = waveY(q + vec2(e, 0.0), uTime), hz = waveY(q + vec2(0.0, e), uTime);
       vec2 sl = vec2(hx - h, hz - h) / e; float near = 1.0 / (1.0 + dist * 0.012); vec2 r1 = rip(q * 0.11 + vec2(0.012, 0.03) * uTime).xy, r2 = rip(vec2(q.y, -q.x) * 0.27 - vec2(0.03, 0.021) * uTime).xy, r3 = rip(q * 0.83 + vec2(-0.05, 0.07) * uTime).xy; float calm = 0.35 + 0.65 * smoothstep(0.0, 14.0, d);
       vec2 det = (r1 * 0.55 + r2 * 0.4 * (0.35 + 0.65 * near) + r3 * 0.26 * near) * 0.52 * calm; vec3 N = normalize(vec3(-sl.x - det.x, 1.0, -sl.y - det.y)); vec3 I = normalize(vP - cameraPosition); vec3 col;
       float eye = cameraPosition.y - h, F0 = 0.02 + 0.98 * pow(1.0 - max(dot(N, -I), 0.0), 5.0);
@@ -124,7 +124,7 @@ export async function createView(canvas, { lite = false, pixel = 0 } = {}) { // 
         col = mix(up, mirror, F) + uShallow * brk * 0.25; float n = texture2D(uNoise, q * 0.05).r, f1 = texture2D(uFoam, q * 0.2 + n * 0.08).r, m = smoothstep(0.17, 0.45, brk) * smoothstep(17.0, 9.0, d); col = mix(col, uSun * 0.5 + 0.25, m * smoothstep(0.35, 0.8, f1 + n * 0.3) * 0.6);
         ${PIX ? 'col = tidy(max(col, 0.0), 0.5);' : ''} col = murk(col, vP - vec3(0.0, 0.02, 0.0), cameraPosition);
       }
-      ${PIX ? `if (gl_FrontFacing) { float L = dot(max(col, 0.0), vec3(0.25, 0.6, 0.15)), b = bay() - 0.5; vec3 warm = mix(vec3(1.0), vec3(1.0, 0.74, 0.8), uSkyMix * 0.6), c = soft(${ID.sea}.0, pow(L, 0.5) * 7.6 - 0.4 + b * 0.5) * warm; float see = gl_FrontFacing ? smoothstep(6.0, 2.0, max(zs - vZ, 0.0) * abs(I.y)) * smoothstep(0.75, 0.3, F0) : 0.0; if (uSkyMix > 0.5 || L > 0.72 || see > 0.35 + b * 0.5) c = tidy(max(col, 0.0), 0.5); col = c; }` : ''} gl_FragColor = vec4(max(col, 0.0), 1.0); }` });
+      ${PIX ? `if (gl_FrontFacing) { float L = dot(max(col, 0.0), vec3(0.25, 0.6, 0.15)), b = bay() - 0.5; vec3 warm = mix(vec3(1.0), vec3(1.0, 0.74, 0.8), uSkyMix * 0.6), c = soft(${ID.sea}.0, pow(L, 0.5) * 7.6 - 0.4 + b * 0.5) * warm; float see = gl_FrontFacing ? smoothstep(6.0, 2.0, max(zs - vZ, 0.0) * abs(I.y)) * smoothstep(0.75, 0.3, F0) : 0.0; if (uSkyMix > 0.5 || L > 0.72) c = tidy(max(col, 0.0), 0.5); else if (see > 0.35 + b * 0.5) { float q = floor(sqrt(L) * 13.0 + bay() * 0.8) / 13.0; c = max(col, 0.0) * (q * q / max(L, 1e-3)); } col = c; }` : ''} gl_FragColor = vec4(max(col, 0.0), 1.0); }` });
   const sea = new THREE.Mesh(g, seaMat); sea.frustumCulled = false; const over = new THREE.Scene(); over.add(sea);
 
   // full-screen steps
@@ -174,5 +174,9 @@ col += (fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 61.0, vec2(12.9898, 78.23
     const u = end.uniforms; u.uUnder.value = raysOn ? under : 0; u.uDrops.value = fx.drops; u.uMask.value = fx.mask; u.uRest.value = fx.rest; u.uExp.value = now.exposure * (1 + 0.28 * under * smooth(3, 24, -e.y)); if (PIX) { u.uLv.value.copy(U.uSunDir.value).transformDirection(camera.matrixWorldInverse); u.uFar.value = under > 0.5 ? 24 : 70; } draw(end, null); frame++;
   }
   setHour(0); size(); addEventListener('resize', size);
-  return { renderer, scene, camera, sun, fx, now, setHour, render, over, get rows() { return P.uRes.value.y; }, get ratio() { return ratio; }, set ratio(v) { ratio = v; size(); }, async warm() { renderer.debug.checkShaderErrors = location.hostname === 'localhost'; renderer.setRenderTarget(world); await renderer.compileAsync(scene, camera); renderer.setRenderTarget(mixed); await renderer.compileAsync(over, camera); renderer.setRenderTarget(null); } };
+  return { renderer, scene, camera, sun, fx, now, setHour, render, over, get rows() { return P.uRes.value.y; }, get ratio() { return ratio; }, set ratio(v) { ratio = v; size(); }, async warm() { renderer.debug.checkShaderErrors = location.hostname === 'localhost'; renderer.setRenderTarget(world); await renderer.compileAsync(scene, camera); renderer.setRenderTarget(mixed); await renderer.compileAsync(over, camera); renderer.setRenderTarget(null);
+    // Draw every single thing once, behind the loading screen, above and under water. The graphics card finishes a shader only at its first use, and in play that was a stop of up to half a second.
+    const seen = [], pos = camera.position.clone(), shut = fx.shadowEvery; for (const s of [scene, over]) s.traverse(o => { if (o.isMesh || o.isPoints || o.isGroup) { seen.push([o, o.visible, o.count, o.frustumCulled]); o.visible = true; o.frustumCulled = false; if (o.isInstancedMesh && !o.count) o.count = 1; } });
+    fx.shadowEvery = 1; for (const [y, mask, h] of [[2, 0, 0], [-8, 1, 0], [-8, 0, 1], [2, 0, 1]]) { camera.position.set(0, y, -50); fx.mask = mask; setHour(h); render(1); const px = new Uint8Array(4); renderer.getContext().readPixels(0, 0, 1, 1, 6408, 5121, px); await new Promise(r => setTimeout(r)); }
+    for (const [o, v, n, f] of seen) { o.visible = v; o.frustumCulled = f; if (o.isInstancedMesh) o.count = n; } camera.position.copy(pos); fx.shadowEvery = shut; fx.mask = 0; setHour(0); } };
 }

@@ -16,16 +16,20 @@ export const noise = (x, z) => noise3(x, 7.3, z), fbm = (x, z) => noise(x, z) * 
 // ---- the map: +z is land, -z is open sea, y = 0 is still water ----------------------------
 export const EDGE = 104, FAR = 172; // how far left and right, and how far out, one can swim
 export const shoreZ = x => 3 * sin(x * 0.045) + 1.5 * sin(x * 0.11 + 1), out = (x, z) => shoreZ(x) - z; // metres out from the waterline
+export const ISLE = { x: -1, z: 12, rx: 34, rz: 23 }; // the island: a rounded patch of sand behind the reef's straight shoreline
+export function coast(x, z) { // metres out from the island's own waterline, on every side; the same sum stands in GLSL below
+  const d = out(x, z), a = (x - ISLE.x) / ISLE.rx, b = (z - ISLE.z) / ISLE.rz, k = hypot(a, b), e = k * (k - 1) / max(hypot(a / ISLE.rx, b / ISLE.rz), 1e-4) + 1.5 * sin(x * 0.19 + z * 0.13) + 0.8 * sin(z * 0.31 - x * 0.11), h = max(0, 8 - abs(d - e)); return max(d, e) + h * h / 32;
+}
 export const rim = x => 96 + 5 * sin(x * 0.052 + 0.6) + 2.4 * sin(x * 0.13 + 2) + 9 * exp(-(((x + 34) / 17) ** 2)), FLOOR = -30; // where the reef breaks off, and the deep sand below
 export const ROCKS = { x0: -92, x1: 92, d0: 74, d1: 116 }; // inside this band the wall mesh replaces the ground sheet
 export const WRECK = { x: 20, z: -139, y: FLOOR + 0.5, a: 2.72, roll: 0.26, trim: 0.05, k: 1.5 }, HULL = { holes: [[1.6, 0.6, 2.5, 1.75], [-4.2, 0.9, -2.4, 1.6], [6.4, 1.2, -2.2, 1.1]], cut: 7.2 }, KELP = { x: 66, d: 62, rx: 36, rd: 31 };
 export const CAVE = { mouth: [-30, -21.5, -107], hall: [-33, -18.5, -91], sky: [-36, -9, -87] };
 const land = (x, d) => { const q = -d; return 0.105 * q - 0.028 * max(0, q - 17) + 1.9 * smooth(30, 52, q + 5 * noise(x * 0.05, 3)) + 0.16 * noise(x * 0.12, q * 0.12) * smooth(3, 12, q) + 0.7 * smooth(30, 46, q) * noise(x * 0.16, q * 0.16); };
 export function top(x, d) { // the sheet of sand and reef from the beach to the rim
-  if (d < 0) return land(x, d);
-  const r = d < 14 ? -0.12 * d : d < 42 ? mix(-1.68, -4.6, smooth(8, 46, d) * 1.06 - 0.06 * smooth(8, 14, d)) : -4.6;
-  let y = d < 14 ? r : min(r, -1.68) - 2.9 * smooth(42, 92, d);
-  y += (0.9 * fbm(x * 0.06, d * 0.06) + 0.34 * noise(x * 0.21, d * 0.21)) * smooth(9, 34, d);
+  const c = d < 36 ? mix(d, coast(x, shoreZ(x) - d), smooth(36, 16, d)) : d; if (c < 0) return land(x, c) + 1.3 * exp(-(((x - 2) / 13) ** 2) - ((shoreZ(x) - d - 25) / 5) ** 2) * smooth(0, -5, c); // close to land the island's round coast counts, further out only the reef
+  const r = c < 14 ? -0.12 * c : c < 42 ? mix(-1.68, -4.6, smooth(8, 46, c) * 1.06 - 0.06 * smooth(8, 14, c)) : -4.6;
+  let y = c < 14 ? r : min(r, -1.68) - 2.9 * smooth(42, 92, d);
+  y += (0.9 * fbm(x * 0.06, d * 0.06) + 0.34 * noise(x * 0.21, d * 0.21)) * smooth(9, 34, c);
   y -= 5.4 * exp(-(((x - KELP.x) / KELP.rx) ** 2 + ((d - KELP.d) / KELP.rd) ** 2) * 1.35); // the kelp grows in a bowl
   return y - 1.2 * smooth(88, 104, abs(x)) * smooth(20, 40, d);
 }
@@ -60,15 +64,16 @@ export const solid = (x, y, z) => min(inBand(x, z) ? rock(x, y, z) * 0.8 : y - g
 export const SWELL = [[0.21, 0.98, 0.31, 0.125], [-0.42, 0.91, 0.46, 0.075], [0.62, 0.78, 0.74, 0.045], [-0.15, 0.99, 1.23, 0.026], [0.85, 0.53, 1.9, 0.013]]; // direction x, z, waves per metre * 2pi, height
 export const SURF = { k: 0.42, w: 0.92 };
 export function wave(x, z, t) {
-  const d = out(x, z), a = smooth(2, 38, d); let y = 0; for (const [dx, dz, k, h] of SWELL) y += h * sin((dx * x + dz * z) * k - t * sqrt(9.8 * k)); y *= a;
+  const d = coast(x, z), a = smooth(2, 38, d); let y = 0; for (const [dx, dz, k, h] of SWELL) y += h * sin((dx * x + dz * z) * k - t * sqrt(9.8 * k)); y *= a;
   const p = SURF.k * d + SURF.w * t + 0.5 * sin(x * 0.05 + 1), c = 0.5 + 0.5 * sin(p), m = 0.62 + 0.38 * sin(x * 0.083 + t * 0.11 + floor((p + PI / 2) / TAU) * 2.4);
   y += 0.62 * m * c * c * c * c * smooth(-1, 6, d) * (1 - smooth(12, 40, d));
   return y + (0.02 + 0.13 * sin(SURF.w * t + 0.5 * sin(x * 0.05 + 1) + 0.9)) * (1 - smooth(1, 9, d));
 }
 export const GLSL = `
 float shoreZ(float x){ return 3.0*sin(x*0.045)+1.5*sin(x*0.11+1.0); }
+float coast(vec2 q){ float d = shoreZ(q.x) - q.y; vec2 R = vec2(${ISLE.rx}.0, ${ISLE.rz}.0), a = (q - vec2(${ISLE.x}.0, ${ISLE.z}.0)) / R; float k = length(a), e = k * (k - 1.0) / max(length(a / R), 1e-4) + 1.5*sin(q.x*0.19+q.y*0.13) + 0.8*sin(q.y*0.31-q.x*0.11), h = max(0.0, 8.0 - abs(d - e)); return max(d, e) + h*h/32.0; }
 float waveY(vec2 q, float t, out float brk){
-  float d = shoreZ(q.x) - q.y, a = smoothstep(2.0,38.0,d), y = 0.0;
+  float d = coast(q), a = smoothstep(2.0,38.0,d), y = 0.0;
   ${SWELL.map(([a, b, k, h]) => `y += ${h.toFixed(4)}*sin((${a.toFixed(3)}*q.x+${b.toFixed(3)}*q.y)*${k.toFixed(3)} - t*${sqrt(9.8 * k).toFixed(5)});`).join(' ')}
   y *= a; float s = 0.5*sin(q.x*0.05+1.0), p = ${SURF.k}*d + ${SURF.w}*t + s, c = 0.5+0.5*sin(p);
   float m = 0.62+0.38*sin(q.x*0.083+t*0.11+floor((p+1.5707963)/6.2831853)*2.4), e = smoothstep(-1.0,6.0,d)*(1.0-smoothstep(12.0,40.0,d));
@@ -99,7 +104,7 @@ export function step(me, want, dt, t, bump = null) {
     me.stroke += dt * (0.35 + hypot(me.vx, me.vy, me.vz) * 0.42);
   }
   // the edges of the world push back softly
-  const d = out(me.x, me.z); if (abs(me.x) > EDGE) { me.x -= Math.sign(me.x) * (abs(me.x) - EDGE) * min(1, dt * 3); me.blocked ||= 'edge'; } if (d > FAR) { me.z += (d - FAR) * min(1, dt * 3); me.blocked ||= 'edge'; } if (d < -31) me.z += (d + 31) * min(1, dt * 6);
+  const d = out(me.x, me.z); if (abs(me.x) > EDGE) { me.x -= Math.sign(me.x) * (abs(me.x) - EDGE) * min(1, dt * 3); me.blocked ||= 'edge'; } if (d > FAR) { me.z += (d - FAR) * min(1, dt * 3); me.blocked ||= 'edge'; } const far = d < 10 ? coast(me.x, me.z) - 40 - 80 * smooth(-25, 10, d) : 0; if (far > 0) { const ax = me.x - ISLE.x, az = me.z - ISLE.z, n = hypot(ax, az), p = far * min(1, dt * 3); me.x -= ax / n * p; me.z -= az / n * p; me.blocked ||= 'edge'; }
   // stone and sand
   if (me.mode === 'swim') for (let i = 0; i < 3; i++) { const R = 0.55, q = solid(me.x, me.y, me.z); if (q > R) break; const e = 0.12, nx = solid(me.x + e, me.y, me.z) - solid(me.x - e, me.y, me.z), ny = solid(me.x, me.y + e, me.z) - solid(me.x, me.y - e, me.z), nz = solid(me.x, me.y, me.z + e) - solid(me.x, me.y, me.z - e), n = hypot(nx, ny, nz) || 1, p = min(R - q, 0.6); me.x += nx / n * p; me.y += ny / n * p; me.z += nz / n * p; const into = (me.vx * nx + me.vy * ny + me.vz * nz) / n; if (into < 0) { me.vx -= into * nx / n; me.vy -= into * ny / n; me.vz -= into * nz / n; } }
   bump?.(me);

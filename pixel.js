@@ -31,7 +31,7 @@ vec3 tone(float id, float t){ vec3 c = texelFetch(uRamp, ivec2(clamp(int(floor(t
 vec3 soft(float id, float t){ t = clamp(floor(t * 2.0) / 2.0, 0.0, 6.0); vec3 a = texelFetch(uRamp, ivec2(int(t), int(id)), 0).rgb, b = texelFetch(uRamp, ivec2(min(int(t) + 1, 6), int(id)), 0).rgb; return pow(mix(a, b, fract(t)), vec3(2.2)); } // twice as many tones, for wide calm areas
 vec4 seat(vec3 c){ ivec3 i = ivec3(pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)) * 31.0 + 0.5); vec4 e = texelFetch(uLut, ivec2(i.r + i.b * 32, i.g), 0) * 255.0; return vec4(floor(e.x + 0.5), e.y / 40.0, floor(e.z + 0.5), e.w / 40.0); }
 vec3 tidy(vec3 c, float d){ vec4 s = seat(c); return tone(s.z, clamp(s.w + 0.5 + (bay() - 0.5) * d, 0.0, 6.0)); }
-vec3 sink(vec3 c, float f){ return c * mix(vec3(1.0), vec3(0.26, 0.66, 1.0), min(f * 1.6, 1.0)); }
+vec3 sink(vec3 c, float f){ return c * mix(vec3(1.0), vec3(0.26, 0.66, 1.0), min(f * 1.15, 1.0)); }
 float steps(float f, float n){ return clamp(floor(f * n + bay()) / n, 0.0, 1.0); }
 vec3 filmy(vec3 x){ x = max(x * 0.88, 0.0); return pow(clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0), vec3(1.12)); }
 `;
