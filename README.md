@@ -28,6 +28,8 @@ No build step and nothing to install. Needs Node 22 or newer for the local serve
 | `main.js`, `touch.js`, `book.js`, `guide.js`, `lang.js`, `sound.js` | Controls, phone controls, fish book, short lesson, texts, sound |
 | `tools/bake.mjs` | Makes the small tiling pictures (needs ffmpeg) |
 
+Hold the right mouse button or Z to zoom. U hides everything on the screen except the game itself. Style in the menu: pixel art, fine pixels (sharper far away, needs a stronger graphics chip) or realistic.
+
 Add `#lite` to the address for the light version, `#real` for the realistic look (pixel art is the normal one).
 
 ## Credits
