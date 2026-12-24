@@ -50,7 +50,7 @@ export function createFish(scene, reef, { lite, rock }) {
   school('dolphin', lite ? 3 : 5, 'pod', { at: [0, -60, -170], v: 5, r: 0 });
   school('shark', 1, 'trip', { path: trip(10, 128, 46, 24, a => -23 + 2.5 * sin(a * 3)), v: 1.45, long: 0, r: 0 }); school('shark', 1, 'trip', { path: trip(-46, 118, 34, 12, () => -21), v: 1.3, long: 0, r: 0, size: 0.85 }); school('jelly', 9, 'cloud', { at: [-34, -15.6, -91], r: 3.4, h: 1.6, hide: 0 }); school('jelly', 6, 'cloud', { at: at(74, 112, -12), r: 7, h: 4, hide: 0 });
 
-  for (const K of Object.values(kinds)) { K.mesh = K.g.map((g, l) => { const n = K.count + 1, h = new THREE.InstancedMesh(g, K.m, n); h.geometry.setAttribute('aI', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); h.instanceMatrix.setUsage(THREE.DynamicDrawUsage); h.frustumCulled = false; h.castShadow = !l && !K.f.clear; h.receiveShadow = !K.f.clear; h.count = 0; if (K.f.clear) h.renderOrder = 5; scene.add(h); return h; }); }
+  for (const K of Object.values(kinds)) { K.mesh = K.g.map((g, l) => { const n = K.count, h = new THREE.InstancedMesh(g, K.m, n); h.geometry.setAttribute('aI', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); h.instanceMatrix.setUsage(THREE.DynamicDrawUsage); h.frustumCulled = false; h.castShadow = !l && !K.f.clear; h.receiveShadow = !K.f.clear; h.count = 0; if (K.f.clear) h.renderOrder = 5; scene.add(h); return h; }); }
 
   // ---- animals that take notice of the diver --------------------------------------------------
   const nearest = (p, x, y, z) => { let b = 1e9, k = 0; for (let i = 0; i < p.length; i++) { const d = hypot(p[i][0] - x, p[i][1] - y, p[i][2] - z); if (d < b) { b = d; k = i; } } return p.s[k]; };
@@ -77,7 +77,7 @@ export function createFish(scene, reef, { lite, rock }) {
       if (q.u < 0) { if ((q.wait -= dt) < 0) { q.u = 0; q.base = P[j + 1]; q.h = 2.6 + r() * 1.6 - q.base; q.wait = 3.5 + r() * 7; const m = p.j[(i + 1) % n]; if (m.u < 0 && r() < 0.45) m.wait = min(m.wait, 0.18); } } if (q.u >= 0) { q.u += dt / (1.25 + q.h * 0.13); if (q.u >= 1) q.u = -1; else y = q.base + q.h * 4 * q.u * (1 - q.u); }
       const was = P[j + 1], first = s.fresh !== p; let ny = q.u >= 0 || first ? y : was + (y - was) * min(1, dt * 2.2); const g = q.u < 0 ? solid(x, ny, z) : 9; if (g < 0.8) ny = min(-0.6, ny + (0.8 - g)); const vx = first ? fx : (x - P[j]) / dt, vy = first ? 0 : (ny - was) / dt, vz = first ? fz : (z - P[j + 2]) / dt, l = hypot(vx, vy, vz) || 1, f = min(1, dt * 9); D[j] += (vx / l - D[j]) * f; D[j + 1] += (vy / l - D[j + 1]) * f; D[j + 2] += (vz / l - D[j + 2]) * f; P[j] = x; P[j + 1] = ny; P[j + 2] = z; V[j] = vx; V[j + 1] = vy; V[j + 2] = vz; if (!first && q.u >= 0 && (was < 0) !== (ny < 0)) api.on?.('splash', x, 0, z, ny > 0 ? 0.6 : 1); } s.fresh = p; }
 
-  const own = { den: octopus, pod: dolphins }, api = { kinds, schools, on: null, held: null };
+  const own = { den: octopus, pod: dolphins }, api = { kinds, schools, on: null };
   let frame = 0; const E = 0.25, fr = new THREE.Frustum(), pv = new THREE.Matrix4(), sph = new THREE.Sphere(), seen = { k: null, d: 0 };
   function update(dt, camera, me) { // me: where the diver is and how fast
     frame++; dt = min(dt, 0.05); const ex = camera.position.x, ey = camera.position.y, ez = camera.position.z, e = camera.matrixWorld.elements, lx = -e[8], ly = -e[9], lz = -e[10], rush = hypot(me.vx, me.vy, me.vz); fr.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); let best = 1e9; seen.k = null;
@@ -100,7 +100,6 @@ export function createFish(scene, reef, { lite, rock }) {
         }
         if (K.k !== 'octopus') s.scare += (min(1, fear * 2.4) - s.scare) * min(1, dt * (fear > s.scare ? 5 : 0.5));
       }
-      const H = api.held; if (H?.k === K.k) { const k = cnt[0]++ * 16, m = M[0].instanceMatrix.array, I = M[0].geometry.attributes.aI.array; H.m.toArray(m, k); I.set([H.beat, 0.12 * H.wild, 0, 0], k / 4); } // the fish in the angler's hand
       M.forEach((o, l) => { const n = cnt[l]; o.count = n; o.visible = n > 0; if (!n) return; o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, n * 16); o.instanceMatrix.needsUpdate = true; const a = o.geometry.attributes.aI; a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; });
     }
     return seen;

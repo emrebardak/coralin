@@ -11,7 +11,7 @@ Best first. None of these is built yet.
 
 ## Built
 
-Animals that notice you, octopus, dolphins, fishing, night, rain and rainbow, drinks menu, radio stations, the cat, the hammock.
+Animals that notice you, octopus, dolphins, night, rain and rainbow, drinks menu, radio stations, the cat, the hammock.
 
 ## Speed ideas, only if needed
 
