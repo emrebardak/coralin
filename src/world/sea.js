@@ -56,13 +56,14 @@ export function rock(x, y, z) { // below zero is stone or sand; roughly metres t
   const s = y - deep(x, d); return min(f, s) - max(0, 1.6 - abs(f - s)) ** 2 / 6.4;
 }
 export const inBand = (x, z) => { const d = out(x, z); return d > ROCKS.d0 && d < ROCKS.d1 && abs(x) < ROCKS.x1; };
-export const reefy = (x, d) => smooth(25, 40, d) * smooth(-0.2, 0.22, noise(x * 0.05 + 3, d * 0.062) + 0.5 * noise(x * 0.13, d * 0.13 + 7)) * (1 - 0.9 * smooth(0.35, 0.7, exp(-(((x - KELP.x) / KELP.rx) ** 2 + ((d - KELP.d) / KELP.rd) ** 2)))); // 1 where coral grows, 0 on the sandy paths between
+// patches near the beach; further out long ridges of coral that run down to the edge, with sandy channels between them, the way an outer reef grows
+export const reefy = (x, d) => smooth(25, 40, d) * mix(smooth(-0.2, 0.22, noise(x * 0.05 + 3, d * 0.062) + 0.5 * noise(x * 0.13, d * 0.13 + 7)), smooth(-0.34, -0.1, noise(x * 0.14 + 1.1 * noise(x * 0.04, d * 0.05), d * 0.016 + 30)), smooth(52, 70, d)) * (1 - 0.9 * smooth(0.35, 0.7, exp(-(((x - KELP.x) / KELP.rx) ** 2 + ((d - KELP.d) / KELP.rd) ** 2)))); // 1 where coral grows, 0 on the sandy paths between
 export const HEADS = (() => { // coral heads: big round rocks on the garden floor and a few in the deep
   const r = rng(29), l = []; const put = (x, d, s, deepOne) => { const z = shoreZ(x) - d, y = ground(x, z), w = s * (0.85 + r() * 0.4), h = s * (0.75 + r() * 0.55), p = s * (0.85 + r() * 0.4); if (!deepOne && y + h * 1.1 > -1.5) return; if (l.some(q => hypot(q.x - x, q.z - z) < q.rx + w + 1.2)) return; l.push({ x, y: y + h * 0.18, z, rx: w, ry: h, rz: p, a: r() * TAU, v: r() * 4 | 0 }); };
-  for (let i = 0; i < 900 && l.length < 64; i++) { const x = (r() - 0.5) * 190, d = 30 + r() * 52; if (reefy(x, d) > 0.55 + r() * 0.3) put(x, d, 0.9 + r() ** 2 * 2.3); }
+  for (let i = 0; i < 900 && l.length < 84; i++) { const x = (r() - 0.5) * 190, d = min(30 + r() * 62, rim(x) - 7); if (reefy(x, d) > 0.55 + r() * 0.3) put(x, d, 0.9 + r() ** 2 * 2.3); }
   for (let i = 0; i < 40; i++) { const x = (r() - 0.5) * 170, d = 121 + r() * 44, z = shoreZ(x) - d; if (hypot(x - WRECK.x, z - WRECK.z) > 21) put(x, d, 0.9 + r() * 1.8, true); } return l;
 })();
-const heads = (x, y, z) => { let m = 9; for (const h of HEADS) { const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 40) continue; const c = cos(h.a), s = sin(h.a), q = hypot((dx * c - dz * s) / h.rx, (y - h.y) / h.ry, (dx * s + dz * c) / h.rz); m = min(m, (q - 1) * min(h.rx, h.ry, h.rz)); } return m; };
+export const heads = (x, y, z) => { let m = 9; for (const h of HEADS) { const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 40) continue; const c = cos(h.a), s = sin(h.a), q = hypot((dx * c - dz * s) / h.rx, (y - h.y) / h.ry, (dx * s + dz * c) / h.rz); m = min(m, (q - 1) * min(h.rx, h.ry, h.rz)); } return m; };
 export function toShip(x, y, z) { x -= WRECK.x; y -= WRECK.y; z -= WRECK.z; let c = cos(WRECK.a), s = sin(WRECK.a); [x, z] = [x * c - z * s, x * s + z * c]; c = cos(WRECK.roll); s = sin(WRECK.roll); [y, z] = [y * c + z * s, -y * s + z * c]; c = cos(WRECK.trim); s = sin(WRECK.trim); [x, y] = [x * c + y * s, -x * s + y * c]; const k = WRECK.k; return [x / k, y / k, z / k]; } // into the ship's own measure
 const BEAM = [[-2, 0.5], [-1.5, 1.35], [-1, 2], [0, 2.42], [1, 2.38], [2, 2.2], [3.2, 1.7]];
 export function hull(x, y, z) { // the ship's planks: sides, deck and ends, minus the broken places
