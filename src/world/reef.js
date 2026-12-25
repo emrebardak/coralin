@@ -2,7 +2,7 @@
 import * as THREE from '../../lib/three.module.min.js';
 import { wet, tex, U } from '../look/view.js';
 import { TRI } from './land.js';
-import { rng, out, shoreZ, ground, top, deep, rim, reefy, noise3, noise, HEADS, heads, rock, WRECK, KELP, ROCKS, POOLS, CAVE, cave, HULL, toShip, smooth, clamp, mix, hypot, abs, min, max, sin, cos, sqrt, PI, TAU } from './sea.js';
+import { rng, out, shoreZ, ground, top, deep, rim, reefy, noise3, noise, HEADS, heads, rock, WRECK, RUIN, KELP, ROCKS, POOLS, CAVE, cave, HULL, toShip, smooth, clamp, mix, hypot, abs, min, max, sin, cos, sqrt, PI, TAU } from './sea.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V3(0, 1, 0);
 
 // ---- shapes. Each corner also carries (shade, tip, sway) -------------------------------------
@@ -91,7 +91,7 @@ export async function createReef(scene, land, wreck, { lite }) {
   const inCave = p => cave(p.x, p.y, p.z) < 0.9;
   for (const o of spots(land.wallG, 5600 * dens | 0, r, (p, n) => n.y > -0.5 && p.y < -4)) { const c = inCave(o.p); if (c && r() < 0.8) continue; const flat = o.n.y > 0.6, bottom = o.p.y < -27, d = out(o.p.x, o.p.z); if (flat && !bottom && d < rim(o.p.x) - 1) continue; /* the garden goes up to here */ if (bottom && r() < 0.7) continue; const k = pick(flat ? FLAT : SIDE), s = k === 'fan' ? 0.8 + r() ** 1.5 * 1.9 : sizeOf(k); o.p.addScaledVector(o.n, -0.06); k === 'fan' ? face(k, o.p, o.n, c ? s * 0.5 : s) : plant(k, o.p, o.n, c ? s * 0.5 : s, { lean: flat ? 0.8 : 0.55 }); }
   wreck.ship.updateWorldMatrix(true, true); wreck.ship.traverse(m => { if (m.isMesh && /hull/.test(m.material.name)) for (const o of spots(m.geometry, 420 * dens | 0, r, (p, n) => n.y > -0.25 && p.y > WRECK.y - 0.6, m.matrixWorld)) { const s = toShip(o.p.x, o.p.y, o.p.z); if (HULL.holes.some(([a, b, c, R]) => hypot(s[0] - a, s[1] - b, (s[2] - c) * 0.8) < R + 0.3) || abs(s[2]) < 1.3 && s[1] < 1.4 || s[1] > 4.5) continue; const k = pick(o.n.y > 0.6 ? { soft: 3, bush: 2, tubes: 2, whip: 1.5, lettuce: 1 } : SIDE), z = k === 'fan' ? 0.7 + r() * 0.8 : sizeOf(k) * 0.62; k === 'fan' ? face(k, o.p, o.n, z) : plant(k, o.p, o.n, z, { lean: 0.8 }); } });
-  for (let i = 0, n = 420 * dens; i < n; i++) { const x = (r() - 0.5) * 170, d = 119 + r() * 46, z = shoreZ(x) - d; if (hypot(x - WRECK.x, z - WRECK.z) < 9) continue; const k = pick({ barrel: 3, whip: 3, soft: 2, tubes: 2, brain: 1, urchin: 1 }); if (noise(x * 0.09, d * 0.09) < 0.05) continue; plant(k, V3(x, ground(x, z) - 0.04, z), UP, sizeOf(k) * 1.15); }
+  for (let i = 0, n = 420 * dens; i < n; i++) { const x = (r() - 0.5) * 170, d = 119 + r() * 46, z = shoreZ(x) - d; if (hypot(x - WRECK.x, z - WRECK.z) < 9 || abs(x - RUIN.x) < 17 && z - RUIN.z < 14 && z - RUIN.z > -8) continue; const k = pick({ barrel: 3, whip: 3, soft: 2, tubes: 2, brain: 1, urchin: 1 }); if (noise(x * 0.09, d * 0.09) < 0.05) continue; plant(k, V3(x, ground(x, z) - 0.04, z), UP, sizeOf(k) * 1.15); }
   // small things and grass on the sand
   for (let i = 0, n = 260 * dens; i < n; i++) { const x = (r() - 0.5) * 170, d = 7 + r() * 70, z = shoreZ(x) - d; plant('star', V3(x, ground(x, z), z), normal(x, z), sizeOf('star'), { lean: 1 }); }
   for (let i = 0, n = 5200 * dens; i < n; i++) { const x = (r() - 0.5) * 190, d = 11 + r() * 62, z = shoreZ(x) - d, near = hypot((x - KELP.x) / KELP.rx, (d - KELP.d) / KELP.rd); if (near < 1.15 ? r() < 0.35 : noise(x * 0.075 + 20, d * 0.09) + 0.3 * noise(x * 0.4, d * 0.4) < 0.3 || d > 44) continue; const y = ground(x, z); plant('grass', V3(x, y, z), UP, 0.55 + r() * 0.55); }

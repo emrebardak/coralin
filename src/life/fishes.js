@@ -1,7 +1,7 @@
 // What each animal looks like: painted sides on a body with real thickness, and a few bigger animals built from sheets.
 import * as THREE from '../../lib/three.module.min.js';
 import { Shape } from '../world/reef.js';
-import { species, CREATURES } from './species.js';
+import { species, CREATURES } from './species.js'; import { DEEP } from './abyss.js';
 import { rng, noise3, clamp, mix, smooth, sin, cos, abs, min, max, sqrt, hypot, PI, TAU } from '../world/sea.js';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), S = 512; // sides are drawn in units of 512
 // a smooth line through points [[x, y], ...]
@@ -54,7 +54,7 @@ const F = {
   puffer: { balloon: true, len: 0.24, h: 0.6, w: 0.26, x1: 0.82, top: [[0.03, 0], [0.09, 0.07], [0.24, 0.155], [0.42, 0.17], [0.62, 0.1], [0.82, 0.045]], bot: [[0.03, 0.01], [0.1, 0.085], [0.26, 0.19], [0.44, 0.2], [0.64, 0.11], [0.82, 0.045]], base: ['#c89a2c', '#ecc84c', '#fdf6e0'], fin: '#e8c860', edge: '#c0983c',
     fins: [[[0.62, 0.08], [0.68, 0.19], [0.76, 0.15], [0.75, 0.05]], [[0.62, -0.08], [0.68, -0.18], [0.76, -0.14], [0.75, -0.05]], [[0.8, 0.04], [0.92, 0.09], [0.98, 0.06], [0.98, -0.06], [0.92, -0.09], [0.8, -0.04]]], paint(g, c) { const r = rng(9); g.fillStyle = 'rgba(38,28,24,.85)'; for (let i = 0; i < 90; i++) { const y = 0.19 - r() ** 1.3 * 0.24; g.beginPath(); g.arc((0.12 + r() * 0.72) * S, c(y), 3 + r() * 6, 0, TAU); g.fill(); } g.strokeStyle = '#6a4a24'; g.lineWidth = 4; g.beginPath(); g.moveTo(0.03 * S, c(-0.01)); g.lineTo(0.065 * S, c(-0.02)); g.stroke(); }, eye: [0.15, 0.065, 0.032, '#58c8b0'] },
 };
-Object.assign(F, species(F, curve));
+Object.assign(F, species(F, curve), DEEP.small);
 export function paintFish(f, PX = 1) { // PX: sharpness of the stored picture
   const H = Math.round(f.h * S), c = document.createElement('canvas'); c.width = S * PX; c.height = Math.round((H + 96) * PX); const g = c.getContext('2d'); g.scale(PX, c.height / (H + 96)); const mid = (f.mid ?? f.h / 2) * S, Y = y => mid - y * S, top = line(f.top), bot = line(f.bot), x0 = f.top[0][0]; g.lineJoin = 'round';
   const fin = (pts, col, isTail) => { const p = pts.map(([x, y, k]) => [x * S, Y(y), k]); g.save(); curve(g, p); g.fillStyle = col; g.fill(); g.clip(); const ys = pts.map(q => q[1]), my = ys.reduce((a, b) => a + b) / ys.length; g.lineWidth = 1.6; for (let i = 0; i < 46; i++) { g.strokeStyle = i % 2 ? 'rgba(255,255,255,.2)' : 'rgba(0,0,0,.2)'; g.beginPath(); if (isTail) { const a = (i / 45 - 0.5) * 1.9; g.moveTo((f.x1 - 0.06) * S, Y(0)); g.lineTo((f.x1 - 0.06 + cos(a) * 0.4) * S, Y(sin(a) * 0.4)); } else { const x = 0.1 + i * 0.019; g.moveTo(x * S, Y(0)); g.lineTo((x + 0.12) * S, Y(my > 0 ? 0.45 : -0.45)); } g.stroke(); } g.restore(); curve(g, p); g.strokeStyle = f.edge; g.lineWidth = 3.4; g.stroke(); };
@@ -74,7 +74,7 @@ export function fishBody(f, fine = true) {
   const s = new Shape(), HH = f.h + 96 / S, mid = f.mid ?? f.h / 2, top = line(f.top), bot = line(f.bot), x0 = f.top[0][0], N = fine ? 34 : 10, M = fine ? 14 : 5, W = line([[x0, 0], [mix(x0, f.x1, 0.12), 0.62], [mix(x0, f.x1, 0.32), 1], [mix(x0, f.x1, 0.6), 0.72], [f.x1, 0.1]]), uvY = y => 1 - (mid - y) / HH, wave = x => 0.1 + 0.9 * smooth(0.15, 1, x) ** 1.4;
   const put = (x, y, z, n) => s.v(V3(0.5 - x, y, z), n.normalize(), wave(x), 0, 0, x, uvY(y));
   for (const side of [1, -1]) { let prev = null; for (let i = 0; i <= N; i++) { const x = mix(x0, f.x1, (i / N) ** 1.15), t = top(x), b = -bot(x), m = (t + b) / 2, h = max(1e-3, (t - b) / 2), w = W(x) * f.w * 0.5, row = []; for (let j = 0; j <= M; j++) { const a = (j / M - 0.5) * PI; row.push(put(x, m + sin(a) * h, side * cos(a) * w, V3(0.12, sin(a) / h * w * 1.4, side * (cos(a) + 0.12)))); } if (prev) for (let j = 0; j < M; j++) side > 0 ? s.i.push(prev[j], row[j + 1], row[j], prev[j], prev[j + 1], row[j + 1]) : s.i.push(prev[j], row[j], row[j + 1], prev[j], row[j + 1], prev[j + 1]); prev = row; } }
-  const up = f.h - mid, flat = (xa, xb, lo, hi, n) => { let p = null; for (let i = 0; i <= n; i++) { const x = mix(xa, xb, i / n), r = [put(x, lo(x), 0, V3(0, 0.35, 1)), put(x, hi(x), 0, V3(0, 0.35, 1))]; if (p) s.i.push(p[0], r[1], r[0], p[0], p[1], r[1]); p = r; } }, n = fine ? 22 : 7; const T = x => x < f.x1 ? top(x) - 0.012 : 0, B = x => x < f.x1 ? -bot(x) + 0.012 : 0; flat(x0 + 0.06, f.x1, T, () => mid, n); flat(x0 + 0.06, f.x1, () => mid - f.h, B, n); flat(f.x1 - 0.02, 0.998, () => mid - f.h, () => mid, 4);
+  const up = f.h - mid, flat = (xa, xb, lo, hi, n) => { let p = null; for (let i = 0; i <= n; i++) { const x = mix(xa, xb, i / n), r = [put(x, lo(x), 0, V3(0, 0.35, 1)), put(x, hi(x), 0, V3(0, 0.35, 1))]; if (p) s.i.push(p[0], r[1], r[0], p[0], p[1], r[1]); p = r; } }, n = fine ? 22 : 7; const T = x => x < f.x1 ? top(x) - 0.012 : 0, B = x => x < f.x1 ? -bot(x) + 0.012 : 0; flat(x0 + (f.lure ? -0.15 : 0.06), f.x1, T, () => mid, n); flat(x0 + 0.06, f.x1, () => mid - f.h, B, n); flat(f.x1 - 0.02, 0.998, () => mid - f.h, () => mid, 4);
   for (const side of [1, -1]) { const L = 0.17, px = f.eye[0] + 0.15, w = W(px) * f.w * 0.47, y0 = -bot(px) * 0.25, k = s.p.length / 3; for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) s.v(V3(0.5 - px - u * L * 0.8, y0 + (0.5 - v) * 0.13 - u * 0.03, side * (w + u * L * 0.62)), V3(0.3, 0.6, side), 0.12, 0.35 * u, 0, 4 / S + u * 116 / S, 1 - (f.h * S + 6 + v * 82) / (f.h * S + 96)); s.i.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
   return s.done();
 }
@@ -115,5 +115,5 @@ export const BIG = {
     const s = new Shape(); s.sheet(20, 14, (u, v) => { const a = -u * TAU, e = v * PI, r = sin(e) * (0.115 + 0.02 * cos(e)); return { p: V3(0.1 - cos(e) * 0.17, 0.17 - cos(e) * 0.045 + cos(a) * r, sin(a) * r * 0.95), s: 0 }; }); for (const z of [1, -1]) s.sheet(10, 7, (u, v) => { const a = -u * TAU, e = v * PI; return { p: V3(-0.035 + 0.034 * sin(e) * cos(a), 0.21 + 0.036 * cos(e), z * 0.06 + 0.034 * sin(e) * sin(a)), s: 0 }; });
     for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * TAU, L = 0.4 + 0.06 * sin(k * 5.1), c = k % 2 ? 1 : -1, n = 16, P = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, q = 0.03 + L * t * (1 - 0.18 * t), o = c * 0.12 * sin(t * 4.4) * t; return V3(-0.02 + cos(a) * q - sin(a) * o, 0.085 * (1 - t) ** 2 + 0.016 + 0.03 * sin(t * PI * 2.2 + k) * t, sin(a) * q + cos(a) * o); }); s.tube(P, i => 0.036 * (1 - i / n) ** 0.8 + 0.006, 7, { shade: i => 0.02 + 0.98 * i / n, tip: () => k / 8 }); } return s.done(); } },
 };
-Object.assign(BIG, CREATURES);
+Object.assign(BIG, CREATURES, DEEP.big);
 export const SMALL = F;

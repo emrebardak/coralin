@@ -76,17 +76,23 @@ export const PAGES = [
   ['diadema', 'Long-spined sea urchin', 'Eats algae and keeps the reef in balance.', 'Coral garden'],
   ['clam', 'Giant clam', 'Shuts when you come close. Wait, and it opens again.', 'Sandy paths'],
   ['thorns', 'Crown-of-thorns starfish', 'Venomous, up to a metre wide, and hungry for coral at night.', 'A coral head at night'],
-  ['triton', 'Giant triton snail', 'The natural hunter of the crown-of-thorns starfish.', 'On a coral head']
+  ['triton', 'Giant triton snail', 'The natural hunter of the crown-of-thorns starfish.', 'On a coral head'],
+  ['lantern', 'Lanternfish', 'Rows of small lights on its belly. Every night it swims up to feed.', 'In the deep'],
+  ['hatchet', 'Hatchetfish', 'Thin as a coin. The lights below hide its shadow.', 'In the deep'],
+  ['angler', 'Humpback anglerfish', 'Holds a glowing lamp in front of its mouth and waits.', 'At the bottom of the deep'],
+  ['comb', 'Comb jelly', 'Eight rows of tiny hairs turn light into rainbows.', 'In the deep'],
+  ['atolla', 'Crown jelly', 'When it is scared, blue light runs around it like an alarm.', 'In the deep'],
+  ['dumbo', 'Dumbo octopus', 'Swims by flapping its ears. Your torch will find it.', 'At the bottom of the deep']
 ];
-export const GROUPS = { clown: 'Among the anemones', bluetang: 'Grazers and small fish', emperor: 'Angelfish', grouper: 'Groupers and sea basses', trigger: 'Odd ones', jack: 'Hunters and travellers', cervicornis: 'Corals and reef builders' }; // each heading stands before this animal
+export const GROUPS = { clown: 'Among the anemones', bluetang: 'Grazers and small fish', emperor: 'Angelfish', grouper: 'Groupers and sea basses', trigger: 'Odd ones', jack: 'Hunters and travellers', cervicornis: 'Corals and reef builders', lantern: 'The deep' }; // each heading stands before this animal
 // ready pictures (made by tools/portraits.js): drawing them during play stopped the game for up to half a second
 export const portrait = k => `./assets/fish/${k}.png`;
 export function createBook() {
   const ready = PAGES.map(([k]) => Object.assign(new Image(), { src: portrait(k) })); // loaded before they are needed
-  let found; try { found = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { found = new Set(); } let look = 0, on = null; const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch {} };
-  function draw() { $('bCount').textContent = `${found.size} / ${PAGES.length}`; $('bGrid').replaceChildren(...PAGES.flatMap(([k, name, note, place]) => { const li = document.createElement('li'), im = document.createElement('img'), h = document.createElement('h3'), p = document.createElement('p'), has = found.has(k); im.src = portrait(k); im.alt = ''; h.textContent = has ? t(name) : '?'; p.textContent = has ? t(note) : `${t('Look here')}: ${t(place)}`; if (!has) li.className = 'no'; li.append(im, h, p); if (!GROUPS[k]) return li; const top = document.createElement('li'); top.className = 'head'; top.textContent = t(GROUPS[k]); return [top, li]; })); }
+  let found; try { found = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { found = new Set(); } const mine = new Map(); let look = 0, on = null; const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch {} };
+  function draw() { $('bCount').textContent = `${found.size} / ${PAGES.length}`; $('bGrid').replaceChildren(...PAGES.flatMap(([k, name, note, place]) => { const li = document.createElement('li'), im = document.createElement('img'), h = document.createElement('h3'), p = document.createElement('p'), has = found.has(k); im.src = has && mine.get(k) || portrait(k); im.alt = ''; if (has && mine.has(k)) im.className = 'mine'; /* your own photo, when you have taken one */ h.textContent = has ? t(name) : '?'; p.textContent = has ? t(note) : `${t('Look here')}: ${t(place)}`; if (!has) li.className = 'no'; li.append(im, h, p); if (!GROUPS[k]) return li; const top = document.createElement('li'); top.className = 'head'; top.textContent = t(GROUPS[k]); return [top, li]; })); }
   const badge = () => { $('bookN').textContent = `${found.size}/${PAGES.length}`; };
-  badge(); return { found, draw, ready, count: PAGES.length, clear() { found.clear(); save(); badge(); },
+  badge(); return { found, mine, draw, ready, count: PAGES.length, clear() { found.clear(); save(); badge(); },
     add(k) { if (found.has(k)) return null; found.add(k); save(); badge(); return PAGES.find(p => p[0] === k); },
     watch(seen, dt) { // returns the page when a new animal has just been recorded
       const k = seen.k; if (!k || found.has(k)) { look = Math.max(0, look - dt * 2); on = look ? on : null; } else if (k === on) look += dt; else { on = k; look = 0; } const f = clamp(look / 1.1); $('eye').style.setProperty('--f', f); $('eye').classList.toggle('on', f > 0); if (f < 1 || !on) return null; const page = PAGES.find(p => p[0] === on); found.add(on); look = 0; on = null; save(); badge(); return page; } };

@@ -1,0 +1,6 @@
+// npm test : corals grow over days, algae slows nothing down for good, and broken saves do no harm
+import assert from 'node:assert/strict'; globalThis.document = { createElementNS: () => ({}) }; const { state, sane, GROW, ALGAE, SLOTS } = await import('../src/life/garden.js');
+const full = at => ({ clean: at, slots: Array.from({ length: SLOTS }, (_, i) => ({ k: i % 4, at })) }), sum = l => l.reduce((a, b) => a + b, 0);
+let last = 0; for (let d = 0; d <= GROW; d += 0.25) { const s = state(full(0), d); assert(s.grown[0] >= last); last = s.grown[0]; } assert(state(full(0), GROW).whole);
+const a = state({ ...full(0), clean: 10 }, 10), b = state(full(0), 10); assert(b.algae === 1 && sum(a.fish) > sum(b.fish) && sum(b.fish) > 0, 'algae sends fish away, but never all of them'); assert.equal(sum(state({ clean: 0, slots: [null] }, 5).fish), 0);
+for (const bad of [null, {}, { plots: 7 }, { plots: [{ clean: 'x', slots: [{ k: 99, at: 1 }, { k: 1, at: NaN }, 5] }] }, { plots: [{ clean: 1e9, slots: null }] }]) { const p = sane(bad, 3, 100); assert.equal(p.length, 3); for (const q of p) { assert(q.clean <= 100 && q.slots.length === SLOTS); for (const s of q.slots) assert(!s || s.k < 4 && s.at <= 100); state(q, 100); } } console.log('ok   the living reef');
