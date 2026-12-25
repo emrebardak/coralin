@@ -53,7 +53,7 @@ npm run dev lan      # also for phones on the same Wi-Fi
 
 Guitar: `1` to `7` chords, `A` to `L` notes, `Space` repeats the chord, `8` and `9` play a whole song. All instruments: `R` record, `T` play or stop, `Backspace` undo, `←` `→` other instrument, `Shift` half a step higher.
 
-You can dive to the bottom and stay as long as you like. The menu has two panels. **Settings** holds the general and music volume, whether the day moves on, the style (pixel art, or fine pixels: sharper far away, needs a stronger graphics chip) and the detail. **Keys** lists every key. Add `#lite` to the address for a light version.
+You can dive to the bottom and stay as long as you like. The menu has two panels. **Settings** holds the general volume, the volume of music and instruments, whether the day moves on, the style (pixel art, or fine pixels: sharper far away, needs a stronger graphics chip) and the detail. **Keys** lists every key. Add `#lite` to the address for a light version.
 
 ## How it is made
 
