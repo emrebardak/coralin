@@ -21,6 +21,7 @@ async function boot() {
   // state
   let time = 20, playing = false, paused = false, reading = false, clock = 0, jump = -1, shown = 0, dark = false, flow = get('flow') !== '0', drops = 0, holding = false, station = -1, torch = false, rain = 0, rainTo = 0, rainAt = 260 + Math.random() * 200, bow = 0, bowTill = 0, muted = get('mute') === '1', music = get('music') !== '0', loud = +(get('loud') ?? 1), tunes = +(get('tunes') ?? 1), rest = null, idle = 0, bob = 0, far = false, glide = 3.2, wasUnder = false, lastSplash = 0, breathAt = 0, strokeN = 0, stepLeft = 0.6, gullAt = 5, ambAt = 0, sayTill = 0, newTill = 0, warnAt = {}, spot = null, seenAll = book.found.size === book.count;
   const keys = new Set(), live = () => playing && !paused && !reading, restAt = { x: 0, y: 0, z: 0 }, seat = { x: 0, y: 0, z: 0 }, wet = () => S.wave(me.x, me.z, time) - S.ground(me.x, me.z) > 0.02, say = (s, sec = 3.4) => { $('say').textContent = t(s); $('say').classList.add('on'); sayTill = time + sec; };
+  band.live = live;
   const locked = () => document.pointerLockElement === $('view'), grab = () => { if (touch.on || locked() || rest?.kind === 'guitar') return; try { $('view').requestPointerLock()?.catch?.(() => {}); } catch {} }, free = () => { if (document.pointerLockElement) document.exitPointerLock(); };
   const turn = (dx, dy, k) => { k /= view.zoom; me.yaw -= dx * k; me.pitch = clamp(me.pitch - dy * k, -1.5, 1.5); if (hypot(dx, dy) > 1) idle = 0; };
 
