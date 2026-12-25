@@ -14,12 +14,18 @@ Nothing to win, nothing to lose.
 |  |  |  |
 |---|---|---|
 | ![Coral garden](docs/pictures/reef.webp) | ![Sea turtle](docs/pictures/turtle.webp) | ![Manta ray](docs/pictures/manta.webp) |
+| ![Paddle boat at sunset](docs/pictures/boat.webp) | ![Sunken temple](docs/pictures/temple.webp) | ![Dumbo octopus in the deep](docs/pictures/deep.webp) |
 | ![Beach bar](docs/pictures/bar.webp) | ![Campfire and guitar](docs/pictures/fire.webp) | ![Comet over the sea](docs/pictures/night.webp) |
 
 ## What is there
 
-- **Under water:** a coral garden, a reef wall, a kelp forest, a sunken ship and a cave with light from above. 74 animals and corals to meet, and a fish book that fills as you meet them and tells you where to look. Some of them take notice of you.
+- **Under water:** a coral garden, a reef wall, a kelp forest, a sunken ship and a cave with light from above. 80 animals and corals to meet, and a fish book that fills as you meet them and tells you where to look. Some of them take notice of you.
+- **The deep:** past the reef the ground drops a second time, down to 80 metres. No daylight gets there. Bring your torch, and look for the animals that make their own light.
+- **A sunken temple:** turn old mirrors to bring the sunlight from room to room and open its doors. No clock, and nothing to get wrong.
+- **Things that take days:** a turtle lays her eggs on the beach at night. Days later the little ones hatch and follow you to the sea, and one of them comes back. Plant broken pieces of coral on bare rocks, and they grow, and new fish move in.
 - **They live their own lives:** cleaner wrasses treat big fish at their station, trevallies hunt in a ring, a titan triggerfish digs while small fish wait for scraps, and at night the crown-of-thorns starfish comes out with a triton snail on its trail.
+- **A paddle boat** at the pier. Go round the island and jump in anywhere. Or float on your back and let the sea carry you.
+- **A camera** for above and below the water, with zoom, four looks and an album. Your own photos go into the fish book. They stay on your device.
 - **On the beach:** a bar with drinks and a radio, sun beds, a hammock, a sleeping cat, tide pools, crabs, and a pier with a ladder and a jump board.
 - **The day moves by itself:** noon, sunset, night with twinkling stars, a comet and shooting stars, then sunrise. Rain when you want it, sometimes with a rainbow.
 - **A guitar by the fire** that you can really play. It also knows two old songs, Greensleeves and Pachelbel's Canon, and plays them by itself.
@@ -40,7 +46,8 @@ npm run dev lan      # also for phones on the same Wi-Fi
 | `Shift` | Faster | `T` | Later in the day |
 | `Space` / `C` | Swim up / down | `R` | Rain |
 | `E` | Use | `F` | Torch |
-| `X` | Sit, lie down, stand up | `U` | Hide everything |
+| `V` | Camera (`E` takes the picture) | `G` or click under water | Bubble ring |
+| `X` | Sit, lie down, float, stand up | `U` | Hide everything |
 | `Z` or right mouse button | Zoom | `M` / `N` | Sound / music |
 
 Guitar: `1` to `7` chords, `A` to `L` notes, `Space` repeats the chord, `8` and `9` play a whole song.
@@ -56,11 +63,12 @@ index.html          the page: menu, fish book, everything on the screen
 src/
   main.js           controls, the day, what happens when
   sound.js          sea, animals, radio, music
-  world/            sea.js (map, waves, swimming), land, reef, wreck, shore, pier, camp
-  life/             fish.js (who lives where, how they move), fishes.js and species.js (what they look like), life.js (crabs, shrimps, boats, skipping stones)
+  days.js           the slow calendar for things that take days
+  world/            sea.js (map, waves, swimming), land, reef, wreck, shore, pier, camp, boat, ruin.js and temple.js (the light puzzles: rules, looks)
+  life/             fish.js (who lives where, how they move), fishes.js and species.js (what they look like), abyss.js (the deep), nest.js (turtle life), garden.js (living reef), life.js (crabs, shrimps, boats, skipping stones)
   look/             view.js (light, water, sky), pixel.js (colours, outlines), motes.js (bubbles, rain)
-  player/           hands, guitar and its songs, mouse, touch
-  ui/               fish book, short lesson, languages
+  player/           hands, guitar and its songs, bubble rings, mouse, touch
+  ui/               fish book, camera and album, short lesson, languages
 assets/             textures, models, fish pictures, sounds, font
 lib/                Three.js
 tests/              npm test
