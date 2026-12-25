@@ -1,9 +1,9 @@
 // The old ship on the deep sand: a scanned model, broken open in the shader and covered with life.
 import * as THREE from '../../lib/three.module.min.js';
 import { GLTFLoader } from '../../lib/addons/loaders/GLTFLoader.js';
-import { wet } from '../look/view.js'; import { TRI } from './land.js';
+import { wet, fit } from '../look/view.js'; import { TRI } from './land.js';
 import { WRECK, HULL } from './sea.js';
-const gltf = new GLTFLoader(); export const model = name => gltf.loadAsync(`./assets/models/${name.includes('/') ? name : `${name}/${name}.gltf`}`).then(g => g.scene);
+const gltf = new GLTFLoader(); export const model = name => gltf.loadAsync(`./assets/models/${name.includes('/') ? name : `${name}/${name}.gltf`}`).then(g => { g.scene.traverse(m => { for (const k in m.material) if (m.material[k]?.isTexture) fit(m.material[k]); }); return g.scene; });
 export const toWet = (root, o = {}) => { root.traverse(m => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.material = m.material.clone(); if (o.each) o.each(m); wet(m.material, o); }); return root; };
 export async function createWreck(scene, land) {
   const ship = await model('dutch_ship_medium'), k = WRECK.k; ship.traverse(m => { if (m.isMesh && /sails/.test(m.material.name)) m.visible = false; });

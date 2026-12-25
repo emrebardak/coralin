@@ -82,11 +82,13 @@ export function wet(m, o = {}) {
 }
 
 const FULL = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-const loader = new THREE.TextureLoader();
-export const tex = (name, srgb = false, wrap = true) => new Promise((ok, no) => loader.load(`./assets/textures/${name}`, t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; ok(t); }, undefined, () => no(Error('Could not load ' + name))));
+const loader = new THREE.TextureLoader(); let cap = 0; // phones: longest side of a picture, a quarter of the memory. An iPhone shuts the game down when it asks for too much
+export const once = t => { t.onUpdate = () => { t.onUpdate = null; t.image.width = t.image.height = 1; }; return t; }; // a drawn picture is not needed any more once the graphics chip has it
+export const fit = t => { const i = t?.image, k = cap && i ? cap * (i.width > 2048 ? 4 : 1) / Math.max(i.width, i.height) : 1; if (k >= 1) return t; const c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); i.close?.(); t.image = c; t.needsUpdate = true; return once(t); };
+export const tex = (name, srgb = false, wrap = true) => new Promise((ok, no) => loader.load(`./assets/textures/${name}`, t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; ok(fit(t)); }, undefined, () => no(Error('Could not load ' + name))));
 
 export async function createView(canvas, { lite = false, pixel = 2 } = {}) { // pixel: how wide one art pixel is on the screen
-  Object.assign(U, tables(), { uSunI: { value: C(1, 1, 1) } }); HEAD = PIXEL_HEAD + HEAD.replace('uniform vec3 uSunDir,', 'uniform vec3 uSunI, uSunDir,');
+  cap = lite ? 512 : 0; Object.assign(U, tables(), { uSunI: { value: C(1, 1, 1) } }); HEAD = PIXEL_HEAD + HEAD.replace('uniform vec3 uSunDir,', 'uniform vec3 uSunI, uSunDir,');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', depth: false, stencil: false }); renderer.autoClear = false; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.info.autoReset = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.08, 2600); scene.add(camera); camera.rotation.order = 'YXZ';
   const [caustic, noise, foam, ripple, skyA, skyB] = await Promise.all([tex('caustic.webp'), tex('noise.webp'), tex('foam.webp'), tex('water_n.webp'), tex('sky_noon.jpg', true), tex('sky_sunset.jpg', true)]);
