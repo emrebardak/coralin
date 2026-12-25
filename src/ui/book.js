@@ -76,9 +76,15 @@ export const PAGES = [
   ['diadema', 'Long-spined sea urchin', 'Eats algae and keeps the reef in balance.', 'Coral garden'],
   ['clam', 'Giant clam', 'Shuts when you come close. Wait, and it opens again.', 'Sandy paths'],
   ['thorns', 'Crown-of-thorns starfish', 'Venomous, up to a metre wide, and hungry for coral at night.', 'A coral head at night'],
-  ['triton', 'Giant triton snail', 'The natural hunter of the crown-of-thorns starfish.', 'On a coral head']
+  ['triton', 'Giant triton snail', 'The natural hunter of the crown-of-thorns starfish.', 'On a coral head'],
+  ['lantern', 'Lanternfish', 'Rows of small lights on its belly. Every night it swims up to feed.', 'In the deep'],
+  ['hatchet', 'Hatchetfish', 'Thin as a coin. The lights below hide its shadow.', 'In the deep'],
+  ['angler', 'Humpback anglerfish', 'Holds a glowing lamp in front of its mouth and waits.', 'At the bottom of the deep'],
+  ['comb', 'Comb jelly', 'Eight rows of tiny hairs turn light into rainbows.', 'In the deep'],
+  ['atolla', 'Crown jelly', 'When it is scared, blue light runs around it like an alarm.', 'In the deep'],
+  ['dumbo', 'Dumbo octopus', 'Swims by flapping its ears. Your torch will find it.', 'At the bottom of the deep']
 ];
-export const GROUPS = { clown: 'Among the anemones', bluetang: 'Grazers and small fish', emperor: 'Angelfish', grouper: 'Groupers and sea basses', trigger: 'Odd ones', jack: 'Hunters and travellers', cervicornis: 'Corals and reef builders' }; // each heading stands before this animal
+export const GROUPS = { clown: 'Among the anemones', bluetang: 'Grazers and small fish', emperor: 'Angelfish', grouper: 'Groupers and sea basses', trigger: 'Odd ones', jack: 'Hunters and travellers', cervicornis: 'Corals and reef builders', lantern: 'The deep' }; // each heading stands before this animal
 // ready pictures (made by tools/portraits.js): drawing them during play stopped the game for up to half a second
 export const portrait = k => `./assets/fish/${k}.png`;
 export function createBook() {

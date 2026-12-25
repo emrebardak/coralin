@@ -14,7 +14,7 @@ export function noise3(x, y, z) { // -1..1
 export const noise = (x, z) => noise3(x, 7.3, z), fbm = (x, z) => noise(x, z) * 0.55 + noise(x * 2.1 + 9, z * 2.1) * 0.28 + noise(x * 4.3, z * 4.3 + 5) * 0.17;
 
 // ---- the map: +z is land, -z is open sea, y = 0 is still water ----------------------------
-export const EDGE = 104, FAR = 172; // how far left and right, and how far out, one can swim
+export const EDGE = 104, FAR = 240; // how far left and right, and how far out, one can swim
 export const shoreZ = x => 3 * sin(x * 0.045) + 1.5 * sin(x * 0.11 + 1), out = (x, z) => shoreZ(x) - z; // metres out from the waterline
 export const ISLE = { x: -1, z: 12, rx: 34, rz: 23 }; // the island: a rounded patch of sand behind the reef's straight shoreline
 export function coast(x, z) { // metres out from the island's own waterline, on every side; the same sum stands in GLSL below
@@ -37,7 +37,8 @@ export function top(x, d) { // the sheet of sand and reef from the beach to the 
   y -= 5.4 * exp(-(((x - KELP.x) / KELP.rx) ** 2 + ((d - KELP.d) / KELP.rd) ** 2) * 1.35); // the kelp grows in a bowl
   return y - 1.2 * smooth(88, 104, abs(x)) * smooth(20, 40, d);
 }
-export const deep = (x, d) => FLOOR + 1.1 * fbm(x * 0.05, d * 0.05) + 0.2 * noise(x * 0.2, d * 0.2) - 0.035 * max(0, d - 118);
+export const deep = (x, d) => FLOOR + 1.1 * fbm(x * 0.05, d * 0.05) + 0.2 * noise(x * 0.2, d * 0.2) - 0.035 * max(0, d - 118) - (d > 160 ? abyss(x, d) : 0);
+const abyss = (x, d) => { const e = d + 7 * noise(x * 0.045, 41) + 2.5 * noise(x * 0.16, 12); return 45 * (0.3 * smooth(174, 184, e) + 0.7 * smooth(187, 209, e)) + 1.6 * noise(x * 0.17, d * 0.17 + 20) * smooth(172, 184, e) * smooth(216, 203, e); }; // the second drop: a step, a ledge, and then down into the dark
 const wallAt = (x, y, d) => d - rim(x) + 3.2 * smooth(-8, -29, y) - 6.5 * smooth(-24, -31, y);
 // the pier: planks from the sand out over the water, a wide end with a ladder, and a board to jump from
 export const PIER = { x: 12.5, z0: 8.6, ramp: 5.2, wide: -27, end: -31, tip: -33.2, w: 0.95, W: 2.2, b: 0.34, y: 1.05, ladder: { x: 12.5 - 2.65, z: -29 } };

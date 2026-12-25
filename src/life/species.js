@@ -76,8 +76,8 @@ export function species(F, curve) {
 }
 
 // bigger things that sit or crawl. aC = (how far it opens sideways, how much it waves, 0)
-const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
-const part = (s, x, y, w, h, f) => { const o = s.p.length / 3; f(); for (let i = o * 2; i < s.uv.length; i += 2) { s.uv[i] = x + s.uv[i] * w; s.uv[i + 1] = y + s.uv[i + 1] * h; } };
+export const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
+export const part = (s, x, y, w, h, f) => { const o = s.p.length / 3; f(); for (let i = o * 2; i < s.uv.length; i += 2) { s.uv[i] = x + s.uv[i] * w; s.uv[i + 1] = y + s.uv[i + 1] * h; } };
 export const CREATURES = {
   thorns: { len: 0.62, rough: 0.8, beat: 0.4, still: true, geo() { // crown-of-thorns: many arms, and a coat of long thorns
     const s = new Shape(), r = rng(12), N = 15, arm = a => (0.5 + 0.5 * cos(a * N)) ** 1.6, R = (a, v) => v * (0.25 + 0.25 * arm(a)), H = (a, v) => 0.1 * (1 - v * v) + 0.03 * arm(a) * v * (1 - v ** 6);
