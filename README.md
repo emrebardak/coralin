@@ -18,7 +18,8 @@ Nothing to win, nothing to lose.
 
 ## What is there
 
-- **Under water:** a coral garden, a reef wall, a kelp forest, a sunken ship and a cave with light from above. 23 animals to meet, and a fish book that fills as you meet them. Some of them take notice of you.
+- **Under water:** a coral garden, a reef wall, a kelp forest, a sunken ship and a cave with light from above. 74 animals and corals to meet, and a fish book that fills as you meet them and tells you where to look. Some of them take notice of you.
+- **They live their own lives:** cleaner wrasses treat big fish at their station, trevallies hunt in a ring, a titan triggerfish digs while small fish wait for scraps, and at night the crown-of-thorns starfish comes out with a triton snail on its trail.
 - **On the beach:** a bar with drinks and a radio, sun beds, a hammock, a sleeping cat, tide pools, crabs, and a pier with a ladder and a jump board.
 - **The day moves by itself:** noon, sunset, night with twinkling stars, a comet and shooting stars, then sunrise. Rain when you want it, sometimes with a rainbow.
 - **A guitar by the fire** that you can really play. It also knows two old songs, Greensleeves and Pachelbel's Canon, and plays them by itself.
@@ -39,12 +40,12 @@ npm run dev lan      # also for phones on the same Wi-Fi
 | `Shift` | Faster | `T` | Later in the day |
 | `Space` / `C` | Swim up / down | `R` | Rain |
 | `E` | Use | `F` | Torch |
-| `X` | Sit, then lie down | `U` | Hide everything on the screen |
+| `X` | Sit, lie down, stand up | `U` | Hide everything |
 | `Z` or right mouse button | Zoom | `M` / `N` | Sound / music |
 
 Guitar: `1` to `7` chords, `A` to `L` notes, `Space` repeats the chord, `8` and `9` play a whole song.
 
-You can dive to the bottom and stay as long as you like. The menu has one slider for the general volume and one for the music. It also has two styles: pixel art, and fine pixels (sharper far away, needs a stronger graphics chip). Add `#lite` to the address for a light version.
+You can dive to the bottom and stay as long as you like. The menu has two panels. **Settings** holds the general and music volume, whether the day moves on, the style (pixel art, or fine pixels: sharper far away, needs a stronger graphics chip) and the detail. **Keys** lists every key. Add `#lite` to the address for a light version.
 
 ## How it is made
 
@@ -56,7 +57,7 @@ src/
   main.js           controls, the day, what happens when
   sound.js          sea, animals, radio, music
   world/            sea.js (map, waves, swimming), land, reef, wreck, shore, pier, camp
-  life/             fish.js, fishes.js, life.js (crabs, shrimps, boats, skipping stones)
+  life/             fish.js (who lives where, how they move), fishes.js and species.js (what they look like), life.js (crabs, shrimps, boats, skipping stones)
   look/             view.js (light, water, sky), pixel.js (colours, outlines), motes.js (bubbles, rain)
   player/           hands, guitar and its songs, mouse, touch
   ui/               fish book, short lesson, languages
@@ -103,7 +104,7 @@ Game by Emre Bardak, made with [Claude Code](https://claude.com/claude-code).
 
 | What | By | Licence |
 |---|---|---|
-| [Sleeping Cat On The Bed 1 - 3D scan](https://sketchfab.com/3d-models/sleeping-cat-on-the-bed-1-3d-scan-ae07a741be6944e8ba5e2657069d3aaf) | [Alben Tan](https://sketchfab.com/albentan2012) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shown in the game's own colours |
+| [Sleeping Cat On The Bed 1 - 3D scan](https://sketchfab.com/3d-models/sleeping-cat-on-the-bed-1-3d-scan-ae07a741be6944e8ba5e2657069d3aaf) | [Alben Tan](https://sketchfab.com/albentan2012) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), made simpler and shown in the game's own colours |
 | [Acoustic Guitar](https://sketchfab.com/3d-models/acoustic-guitar-0f4e0e54644e4fa1b96eaf033e17db6f) | [mig26](https://sketchfab.com/mig26) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), texture made smaller, shown in the game's own colours |
 | Hand from [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles) | its authors | [MIT](assets/models/hand/LICENSE.txt), with an arm, nails and a watch added |
 | [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium) | James Ray Cock, Rico Cilliers, Nicolò Zubbini | CC0 |

@@ -67,7 +67,7 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden) pause(); });
   const pads = makeTouch({ view: $('view'), active: live, look: (x, y) => turn(x, y, 0.0056) });
 
-  fish.on = (what, x, y, z, k) => { const d = hypot(x - me.x, z - me.z), a = Math.atan2(x - me.x, me.z - z) + me.yaw; if (what === 'ink') { motes.ink(x, y, z); play('bubbles', 0.5, 0.8, 0, true); } else if (d < 90) { if (d < 45) motes.splash(x, S.wave(x, z, time), z, k); play('splash', 0.55 * k * clamp(1 - d / 95) ** 2, 0.8, sin(a) * 0.8); } };
+  fish.on = (what, x, y, z, k) => { const d = hypot(x - me.x, z - me.z), a = Math.atan2(x - me.x, me.z - z) + me.yaw; if (what === 'ink') { motes.ink(x, y, z); play('bubbles', 0.5, 0.8, 0, true); } else if (what === 'sand') motes.sand(x, y, z); else if (d < 90) { if (d < 45) motes.splash(x, S.wave(x, z, time), z, k); play('splash', 0.55 * k * clamp(1 - d / 95) ** 2, 0.8, sin(a) * 0.8); } };
 
   // one step of the game
   const DAY = 170; // seconds from noon to sunset, from sunset to night and so on; noon and night last longer
@@ -99,7 +99,7 @@ async function boot() {
     const sn = Math.floor(me.stroke * 0.5 + 0.7); if (sn !== strokeN) { strokeN = sn; if (live() && me.mode === 'swim' && hypot(me.vx, me.vz) > 0.8) play('swim', under ? 0.12 : 0.34, under ? 0.6 : 1, 0, under); }
     motes.update(dt, time, e, view.rows / 2 / Math.tan(cam.fov * PI / 360)); reef.update(cam, view.zoom, z0 !== view.zoom); const seen = fish.update(dt, cam, me); shore.update(time, dt, view.now.k); camp.update(dt, time, rest?.kind === 'hammock'); life.update(dt, time, e, me, !!rest); guitar.update(dt, time, rest?.kind === 'guitar', live()); hands.update(dt, time, me, !!rest || !playing || zoomed, !playing || zoomed ? '' : rest?.kind === 'clean' ? 'palm' : rest?.kind === 'guitar' ? 'guitar' : hands.st.throwing > 0 ? 'stone' : holding ? 'cup' : ''); guide.update(live() ? dt : 0);
     // the book
-    const page = live() ? book.watch(seen || {}, dt) : null; if (page) gotPage(page);
+    const page = live() ? book.watch(seen?.k ? seen : reef.spy(cam), dt) : null; if (page) gotPage(page);
     if (newTill && time > newTill) { newTill = 0; $('new').classList.remove('on'); } if (sayTill && time > sayTill) { sayTill = 0; $('say').classList.remove('on'); }
     if (live() && me.blocked && time > (warnAt[me.blocked] || 0)) { warnAt[me.blocked] = time + 12; say('The current turns you back here.', 4); }
     if (time > ambAt) { ambAt = time + 0.1; const d = S.coast(e.x, e.z), r = hypot(e.x - RADIO.x, e.z - RADIO.z); const near = station >= 0 && !under ? clamp(1 - r / 24) : 0; ambience({ song: under || rest?.kind === 'guitar' ? 0 : 0.5 * smooth(0.45, 0.05, near), dark: hour > 1.25, under, shore: 0.35 + 0.6 * smooth(60, 4, d) * smooth(-26, 0, d), radio: station >= 0 && rest?.kind !== 'guitar' ? 0.75 * clamp(1 - r / 24) ** 2 : 0, rain: rain * (under ? 0.9 : 0.55), fire: camp.burning && !under ? 0.8 * clamp(1 - hypot(e.x - camp.spots.fire.x, e.z - camp.spots.fire.z) / 14) ** 2 : 0, night: under ? 0 : 0.3 * view.now.night * smooth(50, 0, d) * (1 - rain), deep: smooth(6, 24, -e.y) }); hud(under); }
