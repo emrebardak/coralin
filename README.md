@@ -23,6 +23,7 @@ Nothing to win, nothing to lose.
 - **On the beach:** a bar with drinks and a radio, sun beds, a hammock, a sleeping cat, tide pools, crabs, and a pier with a ladder and a jump board.
 - **The day moves by itself:** noon, sunset, night with twinkling stars, a comet and shooting stars, then sunrise. Rain when you want it, sometimes with a rainbow.
 - **A guitar by the fire** that you can really play. It also knows two old songs, Greensleeves and Pachelbel's Canon, and plays them by itself.
+- **Make your own songs:** drums, bass, marimba, piano and flute stand round the fire too. Play four bars, they repeat, add the next instrument on top. Six songs are kept in your browser. [How it works](docs/MUSIC.md).
 - First person, on a computer or a phone, in English and Turkish.
 
 ## Play
@@ -43,7 +44,7 @@ npm run dev lan      # also for phones on the same Wi-Fi
 | `X` | Sit, lie down, stand up | `U` | Hide everything |
 | `Z` or right mouse button | Zoom | `M` / `N` | Sound / music |
 
-Guitar: `1` to `7` chords, `A` to `L` notes, `Space` repeats the chord, `8` and `9` play a whole song.
+Guitar: `1` to `7` chords, `A` to `L` notes, `Space` repeats the chord, `8` and `9` play a whole song. All instruments: `R` record, `T` play or stop, `Backspace` undo, `←` `→` other instrument, `Shift` half a step higher.
 
 You can dive to the bottom and stay as long as you like. The menu has two panels. **Settings** holds the general and music volume, whether the day moves on, the style (pixel art, or fine pixels: sharper far away, needs a stronger graphics chip) and the detail. **Keys** lists every key. Add `#lite` to the address for a light version.
 
@@ -59,7 +60,7 @@ src/
   world/            sea.js (map, waves, swimming), land, reef, wreck, shore, pier, camp
   life/             fish.js (who lives where, how they move), fishes.js and species.js (what they look like), life.js (crabs, shrimps, boats, skipping stones)
   look/             view.js (light, water, sky), pixel.js (colours, outlines), motes.js (bubbles, rain)
-  player/           hands, guitar and its songs, mouse, touch
+  player/           hands, guitar and its songs, the other instruments and the recorder, mouse, touch
   ui/               fish book, short lesson, languages
 assets/             textures, models, fish pictures, sounds, font
 lib/                Three.js
@@ -99,6 +100,9 @@ Game by Emre Bardak, made with [Claude Code](https://claude.com/claude-code).
 | Night: [Crickets Ambient Noise](https://opengameart.org/content/crickets-ambient-noise-loopable) | Ted Kerr, shared by Wolfgang_ |
 | Cat: [Cat Purr & Meow](https://opengameart.org/content/cat-purr-meow) | Kerzoven |
 | Guitar: [FreePats Spanish classical guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) | roberto@zenvoid.org |
+| Drums, marimba, piano: [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios |
+| Flute: [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios |
+| Bass: [FreePats clean electric bass](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html) | Andrea Biasior |
 
 **Models**
 

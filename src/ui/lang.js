@@ -21,7 +21,7 @@ export const TR = {
   // the music corner
   'Guitar': 'Gitar', 'Drums': 'Davul', 'Bass': 'Bas', 'Marimba': 'Marimba', 'Piano': 'Piyano', 'Flute': 'Flüt', 'Play the drums': 'Davul çal', 'Play the bass': 'Bas gitar çal', 'Play the marimba': 'Marimba çal', 'Play the piano': 'Piyano çal', 'Play the flute': 'Flüt çal',
   'Deep': 'Kalın', 'Middle': 'Orta', 'Short': 'Kısa', 'Bongo': 'Bongo', 'Small bongo': 'Küçük bongo', 'Clap': 'Alkış', 'Shaker': 'Marakas', 'Tambourine': 'Tef',
-  'Record': 'Kaydet', 'Recording': 'Kaydediyor', 'Play now': 'Şimdi çal', 'Play the song': 'Şarkıyı çal', 'Stop': 'Durdur', 'Undo': 'Geri al', 'Half a step higher': 'Yarım ses tiz', 'Songs': 'Şarkılar', 'Song': 'Şarkı', 'Slow': 'Yavaş', 'Medium': 'Orta', 'Fast': 'Hızlı', 'Keep time': 'Ritme uydur', 'Keep time: moves every note to the nearest beat': 'Ritme uydur: her notayı en yakın vuruşa taşır', 'Throw away': 'Sil', 'silent': 'sessiz', 'quiet': 'kısık', 'loud': 'yüksek',
+  'Record': 'Kaydet', 'Recording': 'Kaydediyor', 'Play now': 'Şimdi çal', 'Play it': 'Çal', 'Stop': 'Durdur', 'Undo': 'Geri al', 'Half a step higher': 'Yarım ses tiz', 'Songs': 'Şarkılar', 'Song': 'Şarkı', 'Slow': 'Yavaş', 'Medium': 'Orta', 'Fast': 'Hızlı', 'Keep time': 'Ritme uydur', 'Keep time: moves every note to the nearest beat': 'Ritme uydur: her notayı en yakın vuruşa taşır', 'Throw away': 'Sil', 'silent': 'sessiz', 'quiet': 'kısık', 'loud': 'yüksek',
   'Press Record and play for four bars. It comes back by itself, then add the next instrument.': 'Kaydet’e bas ve dört ölçü çal. Çaldığın kendiliğinden tekrar eder, sonra başka bir çalgı ekle.', 'Eight layers fill a song. Throw one away first.': 'Bir şarkıya sekiz katman sığar. Önce birini sil.',
 };
 export const t = s => LANG === 'tr' ? TR[s] ?? s : s;

@@ -25,7 +25,7 @@ export function drawStudio(box, band, guitar, { played, choose, still }) {
     mix.replaceChildren(...chips.length ? chips : [word('p', t('Press Record and play for four bars. It comes back by itself, then add the next instrument.'))]); mix.classList.toggle('many', chips.length > 0); shownState = ''; tick();
   };
   const tick = () => { // with every picture: only what changed
-    const s = L.state, b = L.on ? Math.floor(L.at) : -9, key = s + (s === 'count' ? b : '') + (L.on ? 1 : 0); if (key !== shownState) { shownState = key; recT.textContent = s === 'count' ? String(-b) : t(s === 'wait' ? 'Play now' : s === 'record' ? 'Recording' : 'Record'); rec.className = 'rec ' + s; playT.textContent = t(L.on ? 'Stop' : 'Play the song'); play.classList.toggle('on', L.on); play.disabled = !L.on && !L.song.layers.length; beats.className = 'beats ' + s; }
+    const s = L.state, b = L.on ? Math.floor(L.at) : -9, key = s + (s === 'count' ? b : '') + (L.on ? 1 : 0); if (key !== shownState) { shownState = key; recT.textContent = s === 'count' ? String(-b) : t(s === 'wait' ? 'Play now' : s === 'record' ? 'Recording' : 'Record'); rec.className = 'rec ' + s; playT.textContent = t(L.on ? 'Stop' : 'Play it'); play.classList.toggle('on', L.on); play.disabled = !L.on && !L.song.layers.length; beats.className = 'beats ' + s; }
     if (b !== shownBeat) { cells[((shownBeat % ROUND) + ROUND) % ROUND].className = ''; shownBeat = b; if (b >= 0) cells[b % ROUND].className = 'now'; }
   };
   band.redraw = redraw; band.tick = tick; band.beat = i => flash(chips[i]); redraw(); return redraw;

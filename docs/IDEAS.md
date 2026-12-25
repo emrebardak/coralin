@@ -18,7 +18,7 @@ Best first. None of these is built yet. All keep the rule of the game: nothing t
 
 ## Built
 
-Animals that notice you, octopus, dolphins, night, rain and rainbow, drinks menu, radio stations, the cat, the hammock, a day that moves by itself with drifting clouds, the pier, tide pools, crabs, cleaner shrimps, skipping stones, the guitar and two songs it plays by itself, stars and a comet, volume sliders, 74 animals and corals in the fish book, and meetings between them: a cleaning station, a hunt, a digging triggerfish, a night walk of the crown-of-thorns. Diving needs no air and no tank.
+Animals that notice you, octopus, dolphins, night, rain and rainbow, drinks menu, radio stations, the cat, the hammock, a day that moves by itself with drifting clouds, the pier, tide pools, crabs, cleaner shrimps, skipping stones, the guitar and two songs it plays by itself, the music corner with six instruments and a recorder, stars and a comet, volume sliders, 74 animals and corals in the fish book, and meetings between them: a cleaning station, a hunt, a digging triggerfish, a night walk of the crown-of-thorns. Diving needs no air and no tank.
 
 ## Speed ideas, only if needed
 
