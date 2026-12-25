@@ -43,6 +43,7 @@ export const PIXEL_OUT = o => `
     float at = clamp(st.y + 0.5 + (t - ${o.mid || '0.44'}) * ${o.range || '5.6'}, 0.0, 6.0); vec3 c = tone(st.x, at); c *= mix(vec3(1.0), at >= 3.0 ? vec3(1.08, 0.76, 0.66) : vec3(0.66, 0.52, 0.86), uSkyMix * (1.0 - 0.6 * wetK)); c *= mix(vec3(1.0), vec3(0.52, 0.82, 1.0), smoothstep(5.0, 24.0, dd)); c *= mix(vec3(1.0), vec3(0.8, 0.86, 0.94), uRain * (1.0 - wetK));
     if (uNight > 0.0) c = mix(c, mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.42) * mix(vec3(0.17, 0.245, 0.47), vec3(0.09, 0.15, 0.26), wetK), uNight * (1.0 - min(dot(totalEmissiveRadiance, vec3(0.4)), 1.0))); float dk = abyss(dd); c *= mix(vec3(1.0), vec3(0.035, 0.05, 0.085), dk); ${o.lum ? `c = max(c, tone(st.x, clamp(st.y + 0.8, 0.0, 6.0)) * (${o.lum}) * max(uNight, dk));` : ''}
     if (uFire.w + uBar.w + uTorch.w > 0.0) { vec2 l = lamps(vW, nw); float w = l.x + l.y, q = floor(w * 7.0 + bay()) / 7.0; if (q > 0.0) c = max(c, tone(st.x, clamp(st.y + 0.1 + q * 1.5, 0.0, 6.0)) * mix(vec3(1.0, 0.98, 0.92), vec3(1.15, 0.8, 0.5), l.x / w) * min(q * 1.35, 1.0)); } // fire, bar and torch bring the true colour back
+    ${o.own ? `{ vec4 w = ${o.own}; c = mix(c, w.rgb, w.a); }` : ''} // things that shine by themselves
     outgoingLight = c; }`;
 // the finished picture: outlines out of depth and shape, light shafts in steps, then nothing is blended any more
 export const PIXEL_END = `

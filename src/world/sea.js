@@ -3,6 +3,8 @@ export const { PI, sin, cos, abs, min, max, hypot, sqrt, exp, floor, atan2 } = M
 export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 export const rng = s => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
+import { RUIN, stones } from './ruin.js'; export { RUIN };
+
 // ---- noise ----------------------------------------------------------------------------
 const P = new Uint8Array(512), V = new Float32Array(256); { const r = rng(11); for (let i = 0; i < 256; i++) { P[i] = i; V[i] = r() * 2 - 1; } for (let i = 255; i > 0; i--) { const j = r() * (i + 1) | 0; [P[i], P[j]] = [P[j], P[i]]; } P.copyWithin(256, 0, 256); }
 export function noise3(x, y, z) { // -1..1
@@ -37,7 +39,8 @@ export function top(x, d) { // the sheet of sand and reef from the beach to the 
   y -= 5.4 * exp(-(((x - KELP.x) / KELP.rx) ** 2 + ((d - KELP.d) / KELP.rd) ** 2) * 1.35); // the kelp grows in a bowl
   return y - 1.2 * smooth(88, 104, abs(x)) * smooth(20, 40, d);
 }
-export const deep = (x, d) => FLOOR + 1.1 * fbm(x * 0.05, d * 0.05) + 0.2 * noise(x * 0.2, d * 0.2) - 0.035 * max(0, d - 118) - (d > 160 ? abyss(x, d) : 0);
+export const deep = (x, d) => d > 126 && d < 176 && abs(x - RUIN.x) < 26 ? mix(RUIN.y - 0.4 + 0.12 * noise(x * 0.3, d * 0.3), bed(x, d), smooth(15.5, 25, hypot(x - RUIN.x, (d - shoreZ(RUIN.x) + RUIN.z) * 1.4))) : bed(x, d); // the temple stands on level sand
+const bed = (x, d) => FLOOR + 1.1 * fbm(x * 0.05, d * 0.05) + 0.2 * noise(x * 0.2, d * 0.2) - 0.035 * max(0, d - 118) - (d > 160 ? abyss(x, d) : 0);
 const abyss = (x, d) => { const e = d + 7 * noise(x * 0.045, 41) + 2.5 * noise(x * 0.16, 12); return 45 * (0.3 * smooth(174, 184, e) + 0.7 * smooth(187, 209, e)) + 1.6 * noise(x * 0.17, d * 0.17 + 20) * smooth(172, 184, e) * smooth(216, 203, e); }; // the second drop: a step, a ledge, and then down into the dark
 const wallAt = (x, y, d) => d - rim(x) + 3.2 * smooth(-8, -29, y) - 6.5 * smooth(-24, -31, y);
 // the pier: planks from the sand out over the water, a wide end with a ladder, and a board to jump from
@@ -62,7 +65,7 @@ export const reefy = (x, d) => smooth(25, 40, d) * mix(smooth(-0.2, 0.22, noise(
 export const HEADS = (() => { // coral heads: big round rocks on the garden floor and a few in the deep
   const r = rng(29), l = []; const put = (x, d, s, deepOne) => { const z = shoreZ(x) - d, y = ground(x, z), w = s * (0.85 + r() * 0.4), h = s * (0.75 + r() * 0.55), p = s * (0.85 + r() * 0.4); if (!deepOne && y + h * 1.1 > -1.5) return; if (l.some(q => hypot(q.x - x, q.z - z) < q.rx + w + 1.2)) return; l.push({ x, y: y + h * 0.18, z, rx: w, ry: h, rz: p, a: r() * TAU, v: r() * 4 | 0 }); };
   for (let i = 0; i < 900 && l.length < 84; i++) { const x = (r() - 0.5) * 190, d = min(30 + r() * 62, rim(x) - 7); if (reefy(x, d) > 0.55 + r() * 0.3) put(x, d, 0.9 + r() ** 2 * 2.3); }
-  for (let i = 0; i < 40; i++) { const x = (r() - 0.5) * 170, d = 121 + r() * 44, z = shoreZ(x) - d; if (hypot(x - WRECK.x, z - WRECK.z) > 21) put(x, d, 0.9 + r() * 1.8, true); } return l;
+  for (let i = 0; i < 40; i++) { const x = (r() - 0.5) * 170, d = 121 + r() * 44, z = shoreZ(x) - d; if (hypot(x - WRECK.x, z - WRECK.z) > 21 && hypot(x - RUIN.x, (z - RUIN.z - 5) * 1.1) > 22) put(x, d, 0.9 + r() * 1.8, true); } return l;
 })();
 export const heads = (x, y, z) => { let m = 9; for (const h of HEADS) { const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 40) continue; const c = cos(h.a), s = sin(h.a), q = hypot((dx * c - dz * s) / h.rx, (y - h.y) / h.ry, (dx * s + dz * c) / h.rz); m = min(m, (q - 1) * min(h.rx, h.ry, h.rz)); } return m; };
 export function toShip(x, y, z) { x -= WRECK.x; y -= WRECK.y; z -= WRECK.z; let c = cos(WRECK.a), s = sin(WRECK.a); [x, z] = [x * c - z * s, x * s + z * c]; c = cos(WRECK.roll); s = sin(WRECK.roll); [y, z] = [y * c + z * s, -y * s + z * c]; c = cos(WRECK.trim); s = sin(WRECK.trim); [x, y] = [x * c + y * s, -x * s + y * c]; const k = WRECK.k; return [x / k, y / k, z / k]; } // into the ship's own measure
@@ -71,7 +74,7 @@ export function hull(x, y, z) { // the ship's planks: sides, deck and ends, minu
   if (hypot(x - WRECK.x, z - WRECK.z) > 22 || y > -17) return 9; const [a, b, c] = toShip(x, y, z); if (b > 3.6 || b < -2.4 || a < -11 || a > 10.5) return 5; let i = 0; while (i < BEAM.length - 2 && b > BEAM[i + 1][0]) i++; const w = mix(BEAM[i][1], BEAM[i + 1][1], clamp((b - BEAM[i][0]) / (BEAM[i + 1][0] - BEAM[i][0]))) * sqrt(max(0.004, 1 - clamp(abs((a + 0.6) / 9.3)) ** 4)), top2 = 2.4 + 0.06 * a * a * 0.4;
   let d = max(abs(abs(c) - w) - 0.1, b - top2); d = min(d, max(abs(b - 1.62) - 0.12, abs(c) - w)); for (const [p, q, r, R] of HULL.holes) d = max(d, R * 0.92 - hypot(a - p, b - q, (c - r) * 0.8)); return d * WRECK.k;
 }
-export const solid = (x, y, z) => min(inBand(x, z) ? rock(x, y, z) * 0.8 : y - ground(x, z), heads(x, y, z), hull(x, y, z), piles(x, z));
+export const solid = (x, y, z) => min(inBand(x, z) ? rock(x, y, z) * 0.8 : y - ground(x, z), heads(x, y, z), hull(x, y, z), piles(x, z), stones(x, y, z));
 
 // ---- waves. The same sums are written again in GLSL below; the test compares the wording of the numbers -----------
 export const SWELL = [[0.21, 0.98, 0.31, 0.125], [-0.42, 0.91, 0.46, 0.075], [0.62, 0.78, 0.74, 0.045], [-0.15, 0.99, 1.23, 0.026], [0.85, 0.53, 1.9, 0.013]]; // direction x, z, waves per metre * 2pi, height
