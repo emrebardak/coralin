@@ -1,1 +1,1 @@
-{ "name": "coralin", "private": true, "type": "module", "scripts": { "dev": "node tools/dev.mjs", "test": "node tests/sea.test.mjs && node tests/shape.test.mjs && node tests/lang.test.mjs && node tests/mouse.test.mjs" } }
+{ "name": "coralin", "private": true, "type": "module", "scripts": { "dev": "node tools/dev.mjs", "test": "node tests/sea.test.mjs && node tests/shape.test.mjs && node tests/lang.test.mjs && node tests/mouse.test.mjs && node tests/songs.test.mjs" } }

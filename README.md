@@ -21,7 +21,7 @@ Nothing to win, nothing to lose.
 - **Under water:** a coral garden, a reef wall, a kelp forest, a sunken ship and a cave with light from above. 23 animals to meet, and a fish book that fills as you meet them. Some of them take notice of you.
 - **On the beach:** a bar with drinks and a radio, sun beds, a hammock, a sleeping cat, tide pools, crabs, and a pier with a ladder and a jump board.
 - **The day moves by itself:** noon, sunset, night with twinkling stars, a comet and shooting stars, then sunrise. Rain when you want it, sometimes with a rainbow.
-- **A guitar by the fire** that you can really play.
+- **A guitar by the fire** that you can really play. It also knows two old songs, Greensleeves and Pachelbel's Canon, and plays them by itself.
 - First person, on a computer or a phone, in English and Turkish.
 
 ## Play
@@ -42,9 +42,9 @@ npm run dev lan      # also for phones on the same Wi-Fi
 | `X` | Sit, then lie down | `U` | Hide everything on the screen |
 | `Z` or right mouse button | Zoom | `M` / `N` | Sound / music |
 
-Guitar: `1` to `7` chords, `A` to `L` notes, `Space` repeats the chord.
+Guitar: `1` to `7` chords, `A` to `L` notes, `Space` repeats the chord, `8` and `9` play a whole song.
 
-Take a tank beside the bar before you go deep. The menu has two styles: pixel art, and fine pixels (sharper far away, needs a stronger graphics chip). Add `#lite` to the address for a light version.
+You can dive to the bottom and stay as long as you like. The menu has one slider for the general volume and one for the music. It also has two styles: pixel art, and fine pixels (sharper far away, needs a stronger graphics chip). Add `#lite` to the address for a light version.
 
 ## How it is made
 
@@ -58,7 +58,7 @@ src/
   world/            sea.js (map, waves, swimming), land, reef, wreck, shore, pier, camp
   life/             fish.js, fishes.js, life.js (crabs, shrimps, boats, skipping stones)
   look/             view.js (light, water, sky), pixel.js (colours, outlines), motes.js (bubbles, rain)
-  player/           hands, guitar, mouse, touch
+  player/           hands, guitar and its songs, mouse, touch
   ui/               fish book, short lesson, languages
 assets/             textures, models, fish pictures, sounds, font
 lib/                Three.js
@@ -76,6 +76,7 @@ Game by Emre Bardak, made with [Claude Code](https://claude.com/claude-code).
 | What | By |
 |---|---|
 | *Sun-Warmed Calm* (day), *Low Tide Lullaby* (night) | Emre Bardak |
+| *Greensleeves* and *Canon in D* on the guitar | 16th century tune; Johann Pachelbel. Both free of rights, notes written out for this game |
 | Deep water: [Deep Sea](https://opengameart.org/content/deep-sea) | Umplix, CC0 |
 | Radio: [Feel Good Island Loop](https://opengameart.org/content/feel-good-island-loop) | Brandon Morris, loop by AntumDeluge, CC0 |
 | Radio: [Happy Ukelele Island Surfing Theme](https://opengameart.org/content/happy-ukelele-island-surfing-theme) | Tarush Singhal, CC0 |
@@ -87,10 +88,10 @@ Game by Emre Bardak, made with [Claude Code](https://claude.com/claude-code).
 | What | By |
 |---|---|
 | Surf and under water: [AustralWaves ambience pack](https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min) | yorgen |
-| Splashes and steps in the sand: [Water Splash and sand footsteps](https://opengameart.org/content/water-splash-and-sand-footsteps) | Peludo |
+| Splashes: [Water Splash and sand footsteps](https://opengameart.org/content/water-splash-and-sand-footsteps) | Peludo |
 | Swimming: [Skippy Fish Water Sound Collection](https://opengameart.org/content/skippy-fish-water-sound-collection), [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | jcpmcdonald, rubberduck |
 | Bubbles: [Bubble Sound Effects](https://opengameart.org/content/bubble-sound-effects) | BMacZero |
-| Breath: [Breathing Tired](https://opengameart.org/content/breathing-tired) | mikeask |
+| Steps in the sand: [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) | Fantozzi, shared by qubodup |
 | Gulls: [Solo Seagull Sound Effects](https://opengameart.org/content/solo-seagull-sound-effects) | Rango Mango |
 | Rain: [Rain (loopable)](https://opengameart.org/content/rain-loopable) | Ylmir |
 | Fire: [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop) | PagDev |

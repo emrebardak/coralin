@@ -1,0 +1,4 @@
+// The songs the guitar plays by itself: every note in order, inside what the recorded strings can reach, and the tune as long as its chords.
+import assert from 'node:assert/strict'; import { SONGS } from '../src/player/songs.js';
+for (const { name, beat, notes } of SONGS) { let t = 0; for (const [at, n, string, vol] of notes) { assert(at >= t, `${name}: out of order at ${at}`); t = at; assert(Number.isInteger(n) && n >= 40 && n <= 81, `${name}: note ${n}`); assert(string >= 0 && string < 6 && vol > 0 && vol < 1); } assert(t * beat > 25 && t * beat < 90, `${name}: ${t * beat} s`); console.log(`ok   ${name}, ${notes.length} notes, ${Math.round(t * beat)} s`); }
+const last = (i, low) => Math.max(...SONGS[i].notes.filter(o => (o[2] === 5) !== low).map(o => o[0])); assert.equal(Math.floor(last(0, true)), 97); assert.equal(SONGS[0].notes.filter(o => o[2] === 5 && o[0] === 91).length, 1, 'the last long note falls on the last bar'); 

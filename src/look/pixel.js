@@ -49,7 +49,6 @@ export const PIXEL_END = `
   float inv(vec2 o){ return 1.0 / linZ(texture2D(tDepth, o).r); }
   vec3 face(float a){ a -= 1.0; vec2 n = vec2(floor(a / 32.0), mod(a, 32.0)) / 31.0 * 2.0 - 1.0; return vec3(n, sqrt(max(0.0, 1.0 - dot(n, n)))); }
   void main(){ vec2 uv = vUv, px = 1.0 / uRes; float asp = uRes.x / uRes.y; vec2 v = uv * 2.0 - 1.0;
-    float glass = 0.0, gleam = 0.0; if (uMask > 0.0) { vec2 w = v; float corner = v.x * v.x * v.y * v.y; uv = 0.5 + 0.5 * v * (1.0 + vec2(0.036, 0.046) * corner * uMask); vec2 b = max(vec2(asp, 1.0), 1.0); vec2 r = abs(w) * b - (b - vec2(0.05, 0.05) * uMask - 0.3 * uMask - (1.0 - uMask) * -0.6); float box = length(max(r, 0.0)) - 0.3 * uMask - (1.0 - uMask) * 0.0; float p2 = 2.0 / uRes.y; glass = step(0.0, box) * step(0.02, uMask); gleam = step(-p2 * 2.0, box) * (1.0 - glass) * smoothstep(-0.4, 1.0, v.y + 0.35 * -v.x); }
     if (uDrops > 0.0) { vec2 q = vec2(uv.x * asp, uv.y) * 0.75; vec3 n = texture2D(uRipple, q * vec2(1.0, 0.55) + vec2(0.0, uTime * 0.09)).xyz * 2.0 - 1.0; float w = step(1.12 - uDrops * 0.6, texture2D(uNoise, q * 0.8 + vec2(0.0, uTime * 0.12)).r + 0.25); uv += n.xy * (0.006 + 0.06 * w) * uDrops; }
     uv = (floor(uv * uRes) + 0.5) / uRes; vec4 s = texture2D(t, uv); vec3 col = s.rgb; float w0 = inv(uv), z = 1.0 / w0;
     if (abs(s.a - 1.0) > 0.25) { // not the surface of the sea
@@ -59,4 +58,4 @@ export const PIXEL_END = `
       float k = smoothstep(uFar * 0.7, uFar * 0.2, z); col *= 1.0 - behind * (1.0 - vec3(0.13, 0.12, 0.2)); col *= 1.0 + 0.42 * max(crease, front) * k * (1.0 - behind); }
     if (uUnder > 0.0) { vec3 r = vec3(0.0); for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) r += texture2D(tR, uv + (vec2(float(i), float(j)) - 1.5) * uRpx).rgb; float l = dot(r, vec3(0.0208)); l = floor(l * 22.0 + bay() * 0.9) / 22.0; col = col * (1.0 + l * 1.2) + vec3(0.16, 0.52, 0.56) * l * uUnder; }
     col += texture2D(tB, uv).rgb * 0.05; if (uRest > 0.0) col *= 1.0 - uRest * step(0.36, abs(vUv.y - 0.5) + bay() * 0.05) * 0.9; float vg = dot(v, v); col *= 1.0 - 0.16 * floor(smoothstep(0.9, 2.0, vg) * 4.0 + bay()) / 4.0 * 1.4;
-    col = mix(col, vec3(0.0035, 0.004, 0.006), glass); col += vec3(0.1, 0.17, 0.2) * gleam * step(0.5, uMask); gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0); }`;
+    gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0); }`;
