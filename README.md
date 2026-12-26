@@ -144,3 +144,4 @@ Corals, plants, fish and the other animals are drawn by the game's own code.
 - The pixel look follows [dotta-experiments](https://github.com/aimrdy/dotta-experiments) by aimrdy ([MIT](lib/dotta-LICENSE.txt)): the rule of tones and ramps, and several of its colour ramps.
 - Font: [Jersey 10](https://github.com/scfried/soft-type-jersey) by Sarah Cadigan-Fried, [SIL Open Font License](assets/font/OFL.txt)
 - [Three.js](https://threejs.org), [MIT](lib/LICENSE.txt)
+- Visits to the live page are counted with [GoatCounter](https://www.goatcounter.com), without cookies. It counts nothing on your own computer.
